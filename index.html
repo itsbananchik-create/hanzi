@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <script src="preferences.js"></script>
+  <title>Hanzi — китайский словарь</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="fonts/type.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="settings.css">
+  <script>
+    window.addEventListener('error',event=>{
+      if(event.target?.tagName!=='SCRIPT')return;
+      function unavailable(){
+        const message=document.createElement('p'),retry=document.createElement('button');
+        message.textContent='Не удалось загрузить данные Hanzi. Проверьте соединение.';
+        retry.className='secondary';retry.textContent='Повторить';retry.onclick=()=>location.reload();
+        const main=document.querySelector('main');
+        main.replaceChildren(message,retry);main.style.padding='40px';
+      }
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',unavailable);
+      else unavailable();
+    },true);
+  </script>
+  <script defer src="dictionary.js"></script>
+  <script defer src="supplement.js"></script>
+  <script defer src="entries.js"></script>
+  <script defer src="search.js"></script>
+  <link rel="stylesheet" href="card.css">
+  <script defer src="strokes.js"></script>
+  <script defer src="readings.js"></script>
+  <script defer src="recordings.js"></script>
+  <script defer src="settings.js"></script>
+  <link rel="stylesheet" href="personal.css">
+  <script defer src="notebook.js"></script>
+
+  <script defer src="study-data.js"></script>
+  <script defer src="lessons.js"></script>
+  <script defer src="card.js"></script>
+  <link rel="stylesheet" href="catalog.css">
+  <script defer src="course-data.js"></script>
+  <script defer src="catalog-data.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="routes.js"></script>
+  <link rel="stylesheet" href="reader.css">
+  <script defer src="reader-media.js"></script>
+  <script defer src="reader.js"></script>
+  <link rel="stylesheet" href="grammar.css">
+  <script defer src="vendor/opencc.js"></script>
+  <script defer src="grammar-data.js"></script>
+  <script defer src="grammar-exercises.js"></script>
+  <script defer src="word-board.js"></script>
+  <script defer src="vendor/pinyin.js"></script>
+  <script defer src="theory.js"></script>
+  <script defer src="grammar.js"></script>
+  <link rel="stylesheet" href="learn.css">
+  <script defer src="vendor/fsrs.js"></script>
+  <script defer src="learn-engine.js"></script>
+  <script defer src="learn-pen.js"></script>
+  <script defer src="course.js"></script>
+  <script defer src="learn.js"></script>
+  <link rel="stylesheet" href="notes.css">
+  <link rel="stylesheet" href="answer-feedback.css">
+  <script defer src="answer-feedback.js"></script>
+  <script defer src="notes-store.js"></script>
+  <script defer src="personal.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" style="display:none"><symbol id="i-reader" viewBox="0 0 24 24"><path d="M4 6h16M4 11h10M4 16h6"/><circle cx="17" cy="16" r="3.5"/><path d="m20 19 2 2"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><path d="M3 4H21V17H3ZM12 17V21M8 21H16"/></symbol>
+<symbol id="i-compose" viewBox="0 0 24 24"><path d="M13 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-7M10 14l1-4 8-8 3 3-8 8z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M15 3l6 6m-5-5-6 5-4 1 8 8 1-4 5-6M3 21l7-7"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2M7 7l5-5 5 5M5 10H3V21H21V10H19"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><path d="M5 5H19V19H5Z"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3H18V21L12 17L6 21Z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.2M12 12h.2M19 12h.2"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 16L16 4L20 8L8 20L3 21ZM13 7L17 11"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3H19V15L13 21H5ZM13 21V15H19M9 8H15M9 11H13"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4Q9 2 13 4T21 4V14Q17 16 13 14T5 14"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3V15M7 10L12 15L17 10M4 16V21H20V16"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 7H8M12 7H21M3 17H13M17 17H21M8 5H12V9H8ZM13 15H17V19H13Z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="3"/></symbol><symbol id="i-house" viewBox="0 0 24 24">
+  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+  <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+</symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24">
+  <path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />
+</symbol>
+<symbol id="i-star" viewBox="0 0 24 24">
+  <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" />
+</symbol>
+<symbol id="i-graduation-cap" viewBox="0 0 24 24">
+  <path d="M2 9 12 4l10 5-10 5L2 9Z"/>
+  <path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6"/>
+</symbol>
+<symbol id="i-history" viewBox="0 0 24 24">
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+  <path d="M12 7v5l4 2" />
+</symbol>
+<symbol id="i-languages" viewBox="0 0 24 24">
+  <path d="m5 8 6 6" />
+  <path d="m4 14 6-6 2-3" />
+  <path d="M2 5h12" />
+  <path d="M7 2h1" />
+  <path d="m22 22-5-10-5 10" />
+  <path d="M14 18h6" />
+</symbol>
+<symbol id="i-settings" viewBox="0 0 24 24">
+  <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+  <circle cx="12" cy="12" r="3" />
+</symbol>
+<symbol id="i-panel-left" viewBox="0 0 24 24">
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" />
+</symbol>
+<symbol id="i-sun" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</symbol>
+<symbol id="i-moon" viewBox="0 0 24 24">
+  <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+</symbol>
+<symbol id="i-search" viewBox="0 0 24 24">
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</symbol>
+<symbol id="i-x" viewBox="0 0 24 24">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol>
+<symbol id="i-menu" viewBox="0 0 24 24">
+  <path d="M4 5h16" />
+  <path d="M4 12h16" />
+  <path d="M4 19h16" />
+</symbol>
+<symbol id="i-volume-2" viewBox="0 0 24 24">
+  <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+  <path d="M16 9a5 5 0 0 1 0 6" />
+  <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+</symbol>
+<symbol id="i-copy" viewBox="0 0 24 24">
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</symbol>
+<symbol id="i-check" viewBox="0 0 24 24">
+  <path d="M20 6 9 17l-5-5" />
+</symbol>
+<symbol id="i-play" viewBox="0 0 24 24">
+  <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+</symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24">
+  <path d="m9 18 6-6-6-6" />
+</symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24">
+  <path d="m15 18-6-6 6-6" />
+</symbol>
+<symbol id="i-trash-2" viewBox="0 0 24 24">
+  <path d="M10 11v6" />
+  <path d="M14 11v6" />
+  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+  <path d="M3 6h18" />
+  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+</symbol>
+<symbol id="i-clock-3" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 6v6h4" />
+</symbol>
+<symbol id="i-info" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 16v-4" />
+  <path d="M12 8h.01" />
+</symbol>
+<symbol id="i-repeat-2" viewBox="0 0 24 24">
+  <path d="m2 9 3-3 3 3" />
+  <path d="M13 18H7a2 2 0 0 1-2-2V6" />
+  <path d="m22 15-3 3-3-3" />
+  <path d="M11 6h6a2 2 0 0 1 2 2v10" />
+</symbol>
+</svg>
+  <header id="mobile"><button id="open" aria-label="Открыть меню"><svg><use href="#i-menu"/></svg></button><button class="brand" aria-label="Hanzi"><img src="icon.svg" alt="">Hanzi</button></header>
+  <button id="scrim" aria-label="Закрыть меню" hidden></button>
+  <aside id="sidebar" aria-label="Основное меню">
+    <div class="top"><button class="brand" aria-label="Hanzi"><img src="icon.svg" alt=""><span>Hanzi</span></button>
+      <button id="collapse" class="icon" aria-label="Свернуть меню"><svg><use href="#i-panel-left"/></svg></button>
+    </div>
+    <nav></nav>
+    <div class="bottom"><div id="settings-link"></div><div id="theme"></div></div>
+  </aside>
+  <main>
+    <section id="home">
+      <div id="landscape"></div>
+      <div id="search-area">
+        <h1 aria-label="Hanzi" class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 219 108"><g fill="currentColor"><path transform="translate(0 88) scale(0.1 -0.1)" d="M259 373Q291 422 291 403Q291 400 291 395Q283 360 273 333Q266 313 254.0 287.5Q242 262 239 260Q235 258 225.5 227.5Q216 197 213 189Q195 140 189 77Q186 48 182.5 42.5Q179 37 175 18Q171 5 168.5 1.5Q166 -2 155 -3Q140 -4 121.5 7.5Q103 19 90 38Q79 55 75 55Q71 55 65.0 61.5Q59 68 56 76Q54 83 56.5 98.5Q59 114 63 115Q93 126 133 182Q177 240 193 267L206 289Q231 327 234 335Q236 338 259 373ZM57 476Q62 483 62.0 491.5Q62 500 76.5 506.5Q91 513 100.5 509.5Q110 506 126.0 506.0Q142 506 159 496Q169 490 172.5 484.5Q176 479 177 465Q183 415 151 406Q137 401 123.0 408.0Q109 415 84 438Q65 457 60.0 464.5Q55 472 57 476ZM506 612Q580 623 619 613Q634 609 640.5 605.5Q647 602 655 589Q664 577 667.0 569.0Q670 561 670 543Q670 514 664.5 512.5Q659 511 651 493Q617 413 612 409Q607 407 607.0 400.5Q607 394 595.0 378.0Q583 362 583.0 358.0Q583 354 577 350Q569 344 568.0 333.0Q567 322 572 316Q586 300 677 253Q709 236 773.5 214.5Q838 193 867.0 181.5Q896 170 913 165Q935 158 940.0 152.5Q945 147 944 129Q944 108 940.0 104.0Q936 100 889 99Q856 99 844.5 96.5Q833 94 814 84Q786 71 778.5 70.5Q771 70 734.5 82.0Q698 94 668.5 116.5Q639 139 636.5 142.0Q634 145 615 157Q583 178 535 222Q514 241 511.5 241.0Q509 241 501.0 233.5Q493 226 490.5 221.5Q488 217 459.5 194.0Q431 171 421 166Q410 160 403 156Q394 147 335.5 128.0Q277 109 267 111Q254 113 254.0 117.0Q254 121 286 145Q322 174 371.0 218.5Q420 263 444 290Q455 303 456.0 306.5Q457 310 453 315Q446 323 446.0 325.5Q446 328 436 338Q427 348 405.0 380.0Q383 412 383.0 415.5Q383 419 378 423Q369 431 369.0 458.5Q369 486 378 486Q382 486 395.5 473.0Q409 460 459 408Q492 374 497 374Q504 374 527 426Q544 466 557.0 512.0Q570 558 566 562Q561 567 514.0 561.5Q467 556 445 548Q421 540 408 541Q398 541 396.0 544.0Q394 547 395 557Q398 579 421.5 591.0Q445 603 506 612ZM201 706Q215 712 227 710L261 702Q290 696 300.0 682.5Q310 669 307 642Q305 619 296.5 609.5Q288 600 270 599Q251 597 236.5 606.5Q222 616 220.5 621.5Q219 627 201 650Q169 691 201 706Z"/><g transform="translate(97 0)"><path transform="translate(0 88) scale(0.1 -0.1)" d="M475 583Q482 584 495.5 583.0Q509 582 540 581Q567 580 597.5 569.5Q628 559 635 548Q639 541 639.0 537.5Q639 534 635 526Q627 510 596 495Q583 489 556.5 457.0Q530 425 530 417Q530 412 547.5 385.0Q565 358 572 354Q577 349 579.5 350.0Q582 351 641.5 354.0Q701 357 717 357Q805 356 818 343Q825 336 827 336Q829 336 834.0 328.0Q839 320 841 311Q843 302 835.0 287.5Q827 273 819 268Q809 263 772 268Q676 280 643 280Q612 280 602 278L593 276L591 202Q588 128 583.5 99.5Q579 71 579 54Q580 31 568.5 8.0Q557 -15 525 -48Q501 -74 484.5 -86.5Q468 -99 443 -106Q423 -113 415.5 -113.5Q408 -114 404.0 -108.5Q400 -103 388.5 -103.0Q377 -103 368 -93Q354 -76 336.0 -58.5Q318 -41 315 -41Q307 -41 283.5 -18.5Q260 4 250 20Q245 33 247.0 36.5Q249 40 263 35Q297 24 335.0 18.0Q373 12 388 14Q403 16 412 18Q419 18 441.5 41.0Q464 64 472 78Q483 100 486 205Q489 272 484.5 272.0Q480 272 452.5 264.5Q425 257 368 248Q321 243 304.5 237.0Q288 231 276 217Q253 193 231 200Q196 212 190 232Q186 244 178 252Q164 270 187 279L234 295Q267 306 287.0 310.0Q307 314 354 322Q443 340 460 340Q472 340 474 342Q480 350 422 405Q393 434 397.0 438.0Q401 442 398.5 444.0Q396 446 401 455Q404 461 408.0 462.0Q412 463 426 461Q448 458 459 453Q474 445 480.0 450.5Q486 456 501 485Q520 524 520 527Q520 530 505.0 531.0Q490 532 472.0 530.5Q454 529 443 526Q401 513 382 492Q366 474 338 497Q324 511 327.0 526.0Q330 541 351 546Q361 548 379 554Q414 567 475 583ZM386 817Q395 822 413.0 819.5Q431 817 442 810Q460 798 476.0 778.5Q492 759 492 746Q492 739 496 736Q502 730 524.0 726.0Q546 722 565 722Q590 722 632 714Q695 703 707.0 702.0Q719 701 723 707Q730 714 735.0 714.0Q740 714 749 705Q775 681 812 670Q836 665 836.0 660.0Q836 655 842.0 649.5Q848 644 846 619Q845 601 843.0 595.0Q841 589 832 581Q822 568 805.0 566.0Q788 564 774 573Q760 582 757.5 587.5Q755 593 740.0 591.0Q725 589 711 581Q697 573 690.5 573.0Q684 573 680.0 569.0Q676 565 666 569L656 573L666 588Q674 602 686 621Q695 634 695.5 637.5Q696 641 691 644Q685 650 679.0 650.0Q673 650 642.5 659.5Q612 669 566 673Q562 674 557 674Q510 678 501.5 677.0Q493 676 490 666Q490 665 490 664Q485 646 481.0 639.5Q477 633 467 628L454 619L442 626Q433 634 423.0 647.0Q413 660 411 669Q405 688 381 679Q367 675 352 672Q310 665 289.0 653.0Q268 641 262 623Q257 606 246 595L235 584L237 528Q239 489 238.0 479.0Q237 469 231 460Q218 441 195.5 445.0Q173 449 162 473Q155 489 154.5 519.0Q154 549 160.5 564.5Q167 580 172 596Q176 615 189.0 641.5Q202 668 208 672Q212 677 218.5 674.5Q225 672 257 688Q297 707 390 728Q398 730 399.5 733.0Q401 736 399 746Q394 780 382 796Q372 811 386 817Z"/></g></g><g transform="translate(198 63)"><rect width="19" height="21" rx="3" fill="var(--accent)"/><g fill="white" transform="translate(0 1) scale(.19)"><path transform="translate(0 88) scale(0.1 -0.1)" d="M480 492Q512 497 543.0 493.0Q574 489 586 479Q597 473 599 452Q602 431 593.0 411.5Q584 392 556 363L527 332L542 317L557 303L654 304Q731 304 749.5 302.0Q768 300 777 287Q788 273 783.5 249.5Q779 226 765 221Q758 219 728 226Q705 230 640.5 230.5Q576 231 572 226Q570 223 576 193Q588 135 577 108Q573 97 570 78Q559 1 532 -19Q522 -26 522 -29Q522 -35 504.5 -54.5Q487 -74 469 -88Q446 -105 429 -107L412 -109L372 -67Q332 -24 330.5 -19.5Q329 -15 314.0 3.5Q299 22 299 27Q299 37 345 21Q374 11 396 8L416 6L434 26Q461 56 469.0 90.5Q477 125 475 196V220L453 217Q424 213 379.5 201.0Q335 189 327 183Q316 176 297.0 170.5Q278 165 258 173Q235 180 228.0 186.0Q221 192 220 206Q219 217 220.5 220.5Q222 224 230 231Q272 260 400 281Q440 287 452 291L465 295H452H439V322Q439 340 440.5 344.5Q442 349 450 352Q461 355 469 368Q480 385 493.5 412.0Q507 439 505 442Q502 445 462.5 439.0Q423 433 395 424Q360 415 349.5 415.5Q339 416 334 427Q329 445 343.5 455.0Q358 465 400 475Q437 484 452.5 487.5Q468 491 480 492ZM247 736Q253 748 273.5 740.5Q294 733 319 710Q333 696 338.0 689.0Q343 682 345 669Q347 650 341 637Q336 627 332.5 625.0Q329 623 319 623Q303 623 287.5 638.5Q272 654 268.5 663.5Q265 673 261 679Q255 686 250.0 708.5Q245 731 247 736ZM398 764V788L412 786Q443 781 468 753Q480 740 482.0 733.5Q484 727 484 706Q484 685 479.5 676.0Q475 667 462 667Q449 667 430.0 687.5Q411 708 411 722Q411 730 404.5 735.0Q398 740 398 764ZM619 815Q630 820 653.5 812.0Q677 804 683 794Q690 785 692.0 755.5Q694 726 687.5 719.0Q681 712 674 712Q669 712 649.5 696.0Q630 680 624 670Q618 664 596.0 646.5Q574 629 577.5 626.0Q581 623 623.0 619.0Q665 615 682 611Q761 595 822 583Q841 580 854.0 571.0Q867 562 867 554Q867 547 870.5 545.0Q874 543 874.0 528.0Q874 513 870 499Q865 480 850.5 473.5Q836 467 807 469Q776 470 744 465Q714 462 711.0 467.0Q708 472 722 494Q745 531 730 540Q700 556 581.5 562.0Q463 568 402 557Q328 543 295.0 532.0Q262 521 240 504Q230 496 225 496Q220 496 207.5 450.0Q195 404 195 384Q195 369 181 355Q159 335 143.5 350.0Q128 365 126 412Q124 446 128.5 451.5Q133 457 150.0 489.0Q167 521 172.5 527.0Q178 533 184 548Q187 556 192.5 562.0Q198 568 203.0 569.5Q208 571 210 568Q212 564 224.0 566.5Q236 569 247 577Q258 583 317.0 597.0Q376 611 411 615L462 621Q475 623 491.0 638.0Q507 653 537 691L583 749Q611 784 611 804Q611 812 619 815Z"/></g></g></svg></h1>
+        <div class="search-box">
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="query" type="text" aria-label="Иероглиф, пиньинь или перевод" placeholder="Иероглиф, пиньинь или перевод" spellcheck="false" autocomplete="off">
+          <button class="icon" id="clear" aria-label="Очистить поиск" hidden><svg><use href="#i-x"/></svg></button>
+          <button id="search-button" type="button" disabled>Найти</button>
+        </div>
+        <p id="message" role="status"></p>
+      </div>
+    </section>
+    <div id="content" tabindex="-1" aria-live="polite"></div>
+    <div id="notice" role="status" hidden></div>
+  </main>
+  <template id="about"><article class="story">
+          <h2>Почему я создал Hanzi</h2>
+          <p>Я начал изучать китайский язык два года назад. На занятиях мне часто нужно проверить значение слова, уточнить тон или посмотреть, как пишется иероглиф. В известных онлайн-словарях мне порой трудно найти эти сведения, а их оформление не всегда приятно для глаз.</p>
+          <p>Так появилась идея Hanzi. Я хотел сделать словарь, которым мне самому было бы удобно пользоваться во время урока. Здесь можно открыть одну карточку и сразу увидеть перевод, пиньинь, пример предложения и порядок написания черт.</p>
+        </article></template>
+  <template id="writing">
+    <div class="writing">
+      <div class="board">
+        <svg class="stroke-svg" viewBox="0 0 100 100" role="img">
+          <path class="guides" d="M50 0v100M0 50h100M0 0l100 100M100 0 0 100"/>
+        </svg>
+      </div>
+      <div class="stroke-info"><span class="stroke-count"></span><span class="step-badge" aria-live="polite"></span></div>
+      <div class="pen-tools"></div>
+      <div class="anatomy"></div>
+    </div>
+  </template>
+</body></html>

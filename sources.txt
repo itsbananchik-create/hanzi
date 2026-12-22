@@ -1,0 +1,58 @@
+Hanzi · Учебные карточки и курс · 21.12.2026
+
+Переводы и примеры — редакция Hanzi. Материалы рассчитаны на начальный уровень. Перечни значений и чтений выборочные. Статус редакторский, независимая языковая экспертиза не проводилась. Уровни из исходной базы относятся к HSK 2.0. Для новых слов без отметки уровень не предполагается.
+
+Справочные материалы
+汉典 — https://www.zdic.net/ (чтения, ключи)
+CC-CEDICT — https://www.mdbg.net/chinese/dictionary?page=cedict (проверка чтений, без воспроизведения статей)
+ChineseDict — https://chinesedict.com/learn/tone-changes/ (изменения тонов)
+WordSwing — https://hsk.wordswing.com/grammar/measure-words-basic/ (счётные слова)
+Радикалы приведены по упрощённой форме. Разбор показывает графическое строение, не историю происхождения. Традиционные варианты зависят от региона и значения.
+
+Порядок черт и контуры
+Hanzi Writer Data 2.0.1, David Chanin · Make Me a Hanzi · Arphic Technology.
+https://github.com/chanind/hanzi-writer-data
+Copyright (C) 1999 Arphic Technology Co., Ltd.
+186 исходных JSON из npm hanzi-writer-data@2.0.1. В writer-data/ имена файлов соответствуют десятичным кодам Unicode. Содержимое файлов сохранено побайтно. Исходная лицензия в writer-data/ARPHICPL.TXT, сохранена также ARPHICPL.TXT предыдущего выпуска.
+https://registry.npmjs.org/hanzi-writer-data/-/hanzi-writer-data-2.0.1.tgz
+https://github.com/skishore/makemeahanzi
+
+Озвучка учебных материалов хранится на сайте. Для личного текста используются локальные голоса браузера.
+
+Вспомогательная обработка при подготовке данных
+OpenCC, Apache-2.0 — https://github.com/BYVoid/OpenCC
+pypinyin, MIT — https://github.com/mozillazg/python-pinyin
+Шрифты Inter и Noto Sans SC — SIL OFL 1.1, сведения в fonts/.
+Иконки Lucide — lucide-license.txt.
+
+Каталог и последовательность курса · Hanzi, 21.12.2026
+18 тематических уроков. Слова из dictionary.js и supplement.js, переводы из существующих статей Hanzi. Номера и ступени курса внутренние. Печатные списки HSK Standard Course 1 в этой версии исключены. Учебник не распространяется.
+Дополнительные отметки HSK 2.0, уровень 2 (частичная выборка)
+https://xuetang.app/hsk/2.0/level-2
+
+Разбор текста
+pinyin-pro 3.29.5 (MIT) https://github.com/zh-lx/pinyin-pro — vendor/pinyin-pro.txt
+opencc-js 1.0.5 (MIT) https://github.com/nk2028/opencc-js — vendor/opencc-js.txt
+Таблицы OpenCC https://github.com/BYVoid/OpenCC (Apache 2.0, vendor/Apache-2.0.txt).
+Границы слов — Intl.Segmenter и учебные правила Hanzi. Подсказки и грамматические пояснения составлены для Hanzi.
+
+Грамматика · редакция Hanzi от 20.12.2026
+Рекомендованная последовательность занятий по HSK 2.0. Неофициальная выборка.
+https://hummedia.manchester.ac.uk/schools/salc/centres/confucius/hsk/grammarlists/hsk-1-grammar-points-list.pdf
+https://hummedia.manchester.ac.uk/schools/salc/centres/confucius/hsk/grammarlists/hsk-2-grammar-points-list.pdf
+https://hummedia.manchester.ac.uk/schools/salc/centres/confucius/hsk/grammarlists/hsk-3-grammar-points-list.pdf
+https://www.hsk.guide/grammar — базовые схемы
+https://chingram.upol.cz/grammar/comparison-of-的-得-and-地 — сравнение частиц
+https://www.digmandarin.com/wp-content/uploads/2019/08/HSK-3-Grammar-Points.pdf — сложные конструкции
+Примеры и задания Hanzi. В транскрипции показаны словарные тоны. Синтез речи может неточно передавать интонацию и отдельные чтения.
+
+Интервальное повторение · ts-fsrs 5.2.3 · MIT, vendor/fsrs-license.txt · https://github.com/open-spaced-repetition/ts-fsrs
+Проверка черт Hanzi использует центральные линии Hanzi Writer Data 2.0.1.
+
+Образовательный модуль · 21.12.2026
+Конструктор, опции пар, пропуски, исправления и диктанты строятся по grammar-data.js, grammar-exercises.js и словарю Hanzi. Формулировки интерфейса и порядок уроков подготовлены для Hanzi. Шаблоны ответов не охватывают все естественные варианты. Материалы Duolingo при создании обновления не использовались.
+553 файла MP3 созданы локально через sherpa-onnx. MeloTTS Chinese, MyShell.ai, 2024. MIT, vendor/melo-license.txt.
+https://huggingface.co/myshell-ai/MeloTTS-Chinese
+Шрифты и знаки — fonts/inter.txt, fonts/noto-sans-sc.txt, fonts/ma-shan-zheng.txt и font-license.txt. Лицензия Ma Shan Zheng сохранена с предыдущей версией. Происхождение контуров фирменных знаков и права на существующий фон ink.webp отдельно не документированы. Требуется подтверждение владельца.
+Инструмент подготовки данных pypinyin — vendor/pypinyin.txt.
+Подробный отчёт и указатель лицензий — learning-report.html.

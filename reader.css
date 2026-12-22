@@ -1,0 +1,95 @@
+#content:has(.reader.has-doc){width:min(1220px,100% - 72px);padding-top:36px}
+#content>.reader{animation:none;font-size:14px;overflow-wrap:anywhere;--wash:color-mix(in srgb,var(--ink) 10%,transparent)}
+.reader:not(.has-doc){padding-top:clamp(12px,10vh,130px);max-width:720px;margin:auto}
+.rd-head,.rd-controls,.rd-toolbar,.rd-title,.rd-tabs,.rd-foot,.rd-vocab,.rd-pair,.rd-wait{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rd-head{margin-bottom:24px}
+.rd-head h1{margin:0 auto 0 0}
+.rd-editor{margin-bottom:24px}
+.rd-editor textarea{display:block;resize:vertical;padding:20px;font:calc(21px * var(--scale))/1.85 'Noto Sans SC',sans-serif;background:var(--bg);border-radius:12px;transition:box-shadow .2s,border-color .2s;min-height:168px}
+.rd-editor textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px var(--wash)}
+.rd-editor textarea::placeholder{font:16px Inter,sans-serif;color:var(--muted)}
+.rd-controls{margin:14px 0}
+.rd-controls span{margin-right:auto}
+.rd-note,.rd-py,.rd-lex small{font-size:13px;color:var(--muted);line-height:1.55}
+.rd-note[role=status]:not(:empty){color:var(--ink);margin-bottom:12px}
+.rd-act,.rd-go{min-height:40px;padding:6px 10px;font-size:13px;font-weight:500;color:var(--muted);text-align:left}
+.rd-act svg,.rd-go svg{width:17px;height:17px}
+.rd-act:hover,.rd-lex:hover,.rd-fragment:hover{background:var(--sub);color:var(--text)}
+.rd-act[aria-pressed=true],.rd-go,.rd-token.active{color:var(--ink);background:var(--wash)}
+.rd-go{padding-inline:14px;margin:10px 0}
+.rd-go:hover{background:var(--active)}
+.reader button:disabled{opacity:.5;cursor:default}
+.rd-toolbar{padding:14px 0;border-block:1px solid var(--line);gap:6px}
+.rd-toolbar select{width:auto;max-width:100%;padding:6px 8px;font-size:13px;background:var(--sub);border-color:transparent}
+.rd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,34%);gap:28px;align-items:start}
+.rd-fold .rd-grid{grid-template-columns:100%}
+.rd-area{padding:24px 0 36px;min-height:300px}
+.rd-paper{padding:6px 0 16px;font:calc(27px * var(--scale))/2.12 'Noto Sans SC',sans-serif;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}
+.rd-paragraph{min-height:1.5em}
+.rd-token{display:inline-block;vertical-align:baseline;border-radius:6px;line-height:1.52;padding:4px 3px;margin:5px 1px;max-width:100%;scroll-margin-block:100px;white-space:normal}
+.rd-token:hover,.rd-sentence.playing{background:var(--active)}
+.rd-token ruby{ruby-align:center}
+.rd-token rt{font:500 calc(13px * var(--scale))/1.5 Inter,sans-serif;text-align:center;letter-spacing:.1px;color:var(--muted)}
+.rd-token.active rt{color:var(--ink)}
+.rd-token.marked{box-shadow:inset 0 -1px var(--ink)}
+.rd-token.in-rule{background:var(--wash);box-shadow:inset 0 -2px var(--ink)}
+.rd-ru{color:var(--muted);font:16px/1.6 Inter,sans-serif;margin:4px 0 20px}
+.rd-panel{position:sticky;top:16px;border-left:1px solid var(--line);padding:0 0 16px 20px;max-height:calc(100dvh - 32px);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;margin-top:16px;animation:appear .2s var(--ease)}
+.rd-tabs{position:sticky;top:0;background:var(--bg);z-index:2;justify-content:space-between;gap:0;border-bottom:1px solid var(--line)}
+.rd-tabs .rd-act{background:none;border-radius:0;border-bottom:2px solid transparent;padding:0 1px;font-size:12px}
+.rd-tabs .rd-act[aria-pressed=true]{border-color:var(--ink);color:var(--text)}
+.rd-tabs .icon{width:28px}
+.rd-body{padding:18px 3px 10px;line-height:1.55;animation:appear .16s var(--ease)}
+.rd-body>.rd-note{margin:10px 0}
+.rd-title strong{font-size:calc(34px * var(--scale));font-weight:480;flex:1;line-height:1.4}
+.rd-py{font-size:19px;margin:4px 0 12px}
+.rd-body h3{margin:10px 0 6px;font-size:17px;font-weight:560;letter-spacing:-.25px}
+.rd-gloss{line-height:1.6;font-size:14px}
+.reader .nb-card{margin:10px 0 0;padding-top:8px}
+.reader .nb-link{font-size:13px}
+.rd-bottom,.rd-rule+.rd-rule,.rd-foot{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.rd-foot{justify-content:space-between}
+.rd-foot p{max-width:72%}
+.rd-fragment,.rd-cn{font-size:calc(19px * var(--scale));color:var(--ink);line-height:1.65;text-align:left;white-space:pre-wrap;max-width:100%}
+.rd-fragment{min-height:40px;padding:2px 0}
+.rd-pattern{font-weight:500;margin:6px 0}
+.rd-pair{flex-wrap:nowrap}
+.rd-pair select{font-size:13px;padding-inline:6px;flex:1}
+.rd-batch{padding:8px 0}
+.rd-batch .rd-act{font-size:12px;padding:4px 6px}
+.rd-vocab{border-top:1px solid var(--line);flex-wrap:nowrap;padding:6px 0}
+.rd-lex{flex:1;text-align:left;justify-content:start;flex-wrap:wrap;gap:0 8px;padding:5px}
+.rd-lex strong{font-size:calc(20px * var(--scale));font-weight:500}
+.rd-lex p{flex-basis:100%}
+.rd-wait{justify-content:center;position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 93%,transparent);z-index:8}
+body:has(.reader) #notice{z-index:10}
+@media(max-width:1080px){#content:has(.reader.has-doc){width:calc(100% - 40px)}.rd-grid{gap:14px}}
+@media(max-width:1000px){
+ .rd-grid{display:block}
+ .rd-panel{position:fixed;inset:auto 0 0 0;z-index:4;border:1px solid var(--line);border-radius:16px 16px 0 0;background:var(--bg);max-height:48dvh;padding:0 16px max(16px,env(safe-area-inset-bottom));box-shadow:0 -8px 28px #0000000a;animation:rd-up .2s var(--ease)}
+ .reader:not(.rd-fold).has-doc{padding-bottom:46dvh}
+ .rd-tabs .rd-act{min-height:46px}
+ .rd-body{padding-top:12px}
+ .rd-paper{font-size:calc(24px * var(--scale))}
+ .rd-area{padding-top:12px}
+ .rd-token{scroll-margin-bottom:52dvh}
+ .rd-foot p{max-width:100%}
+ .rd-tabs .icon{height:42px;width:32px}
+}
+@media(min-width:761px) and (max-width:1000px){.rd-panel{left:var(--rail)}}
+@media(max-width:600px){
+ #content:has(.reader.has-doc){padding-top:16px}
+ .reader:not(.has-doc){padding-top:16px}
+ .rd-head{gap:4px;margin-bottom:12px}
+ .rd-head h1{font-size:24px;width:100%}
+ .rd-toolbar{gap:4px;padding:10px 0}
+ .rd-act,.rd-toolbar select{padding:6px;font-size:12px}
+ .rd-controls{gap:4px}
+ .rd-controls .primary{font-size:13px;padding:8px 10px}
+ .rd-controls .rd-note{font-size:12px}
+ .rd-editor textarea{padding:14px}
+ .rd-token rt{font-size:calc(12px * var(--scale))}
+ .rd-tabs .rd-act{font-size:clamp(11px,3.3vw,13px)}
+}
+@media(max-height:700px){#sidebar{overflow-y:auto}}
+@keyframes rd-up{from{transform:translateY(24px);opacity:0}}
