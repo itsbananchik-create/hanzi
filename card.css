@@ -100,3 +100,14 @@ dialog p+p{margin-top:12px}
 .lesson .word-tools .nb-more{grid-column:auto}
 .lesson .structure-line>span:first-child{flex-shrink:0}
 .variants button[aria-pressed=true]::before{content:'✓';font-size:13px}
+.search-audio{display:flex;align-items:center;position:relative;z-index:1}
+.rows>.row:has(.search-audio){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr) auto}
+.pair .inline-zh{flex-wrap:wrap}
+@media(max-width:850px){
+  .rows>.row:has(.search-audio){grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:4px 8px}
+  .rows>.row:has(.search-audio) strong{grid-area:1/1}
+  .rows>.row:has(.search-audio) .reading{grid-area:2/1}
+  .rows>.row:has(.search-audio) .definition{grid-area:1/2}
+  .rows>.row:has(.search-audio) .labels{grid-area:2/2;justify-content:start;text-align:left}
+  .search-audio{grid-area:1/3/3/4}
+}

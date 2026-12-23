@@ -170,3 +170,14 @@ body:has(.tr-exercise) main{margin:0;transition:none}
 .th-word span{grid-column:2;overflow-wrap:anywhere;font-size:14px}
 .th-word button{grid-column:3;grid-row:1/3}
 @media(max-width:540px){.th-list{grid-template-columns:1fr}.th-line{gap:8px}.th-zh,.th-comma{font-size:26px}.th-phrase{padding:14px 6px 8px}.th-word strong{min-width:54px}.th-title{margin-top:16px}}
+.coach-help,.coach-guide,.coach-start{background:color-mix(in srgb,var(--accent) 5%,var(--bg));border:1px solid color-mix(in srgb,var(--accent) 15%,var(--line));border-radius:16px;text-align:left;padding:15px 19px;font-size:16px;line-height:1.55;margin:18px auto 0;overflow-wrap:anywhere}
+.coach-help{max-width:540px;white-space:pre-line;animation:appear .16s both}
+.coach-help strong{display:block;font-size:14px;color:var(--accent);margin-bottom:5px}
+.coach-help .sound,.coach-guide .sound{margin-top:10px}
+.coach-guide summary{font-weight:550;cursor:pointer}
+.coach-guide div{white-space:pre-wrap;margin:6px 0}
+.coach-words{font-size:15px;color:var(--text);line-height:1.8;margin:16px auto 0;max-width:510px}
+.coach-py{display:block;font-weight:400;color:var(--muted);font-size:15px}
+.tr-options .tr-btn:has(.coach-py){display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px}
+.tr-btn.coach-toggle{color:var(--accent);font-weight:550}
+@media(max-width:540px){.coach-help,.coach-start,.coach-guide{padding:12px 14px;font-size:15px}}

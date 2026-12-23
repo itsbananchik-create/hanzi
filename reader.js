@@ -36,7 +36,7 @@ const reader=(()=>{
     try{
       saveInput();
       const result=doc&&{...doc,sentences:doc.sentences.map(({words,...s})=>s)};
-      localStorage.setItem(key,JSON.stringify({doc:result,custom,mode,format,spoken,marks,active,tab,opened,shown:[...shown],visibility:prefs.visibility,baseFormat:prefs.format}));
+      localStorage.setItem(key,JSON.stringify({doc:result,wholeText:true,translationVersion:3,custom,mode,format,spoken,marks,active,tab,opened,shown:[...shown],visibility:prefs.visibility,baseFormat:prefs.format}));
     }catch{notify('Не удалось сохранить черновик на устройстве.');}
   }
   function load(){
@@ -46,7 +46,7 @@ const reader=(()=>{
     draft=doc?.raw||'';
     try{draft=localStorage.getItem(draftKey)??draft;}catch{}
     if(doc){
-      for(const s of doc.sentences)s.words=[];
+      for(const s of doc.sentences){s.words=[];if(old.translationVersion!==3)s.ru=null;if(!s.ru&&han.test(s.raw))s.ru=phrases.lookup(s.raw)}
       for(const w of doc.tokens)doc.sentences[w.sid].words.push(w);
     }
     mode=old.visibility===prefs.visibility&&['always','hidden','reveal','parallel'].includes(old.mode)?old.mode:prefs.visibility;
@@ -54,6 +54,7 @@ const reader=(()=>{
     marks=!!old.marks;spoken=!!old.spoken;custom=old.custom||{};
     active=doc?.tokens[old.active]?.zh?old.active:doc?.tokens.find(w=>w.zh)?.id;
     tab=tabs[old.tab]?old.tab:0;opened=old.opened??!narrow.matches;
+    if(doc&&!old.wholeText){tab=1;mode='parallel';opened=false}
     selected.clear();shown=new Set(Array.isArray(old.shown)?old.shown:[]);focusRule=null;filter='all';sort='first';translationStatus='';
   }
   function leave(){
@@ -71,7 +72,7 @@ const reader=(()=>{
     const local=root;ready='checking';
     readerMedia.available().then(value=>{
       if(root!==local)return;ready=value;
-      if(doc&&tab===1&&opened)drawPanel();
+      if(doc){drawPanel();renderText();if(mode==='parallel')autoTranslate()}
     });
     try{layout();}catch{doc=null;layout();status.textContent='Сохранённый разбор повреждён. Повторите анализ.';}
   }
@@ -116,7 +117,7 @@ const reader=(()=>{
     panel.setAttribute('aria-label','Информация о тексте');grid.append(area,panel);
     root.append(toolbar,grid);
     const foot=node('div','rd-foot');
-    foot.append(note('Разбор автоматический. Границы слов, чтения и грамматические подсказки могут требовать уточнения.'));
+    foot.append(note('Перевод выполняется на устройстве. При первом разборе может потребоваться загрузка около 62 МБ. Возможны ошибки.'));
     root.append(foot);
     prepare();drawTools();renderText();drawPanel();
   }
@@ -129,31 +130,44 @@ const reader=(()=>{
     root.prepend(wait);root.setAttribute('aria-busy','true');
     field.disabled=true;submit.disabled=true;
     function close(){
+      clearTimeout(timer);
       for(const el of root.children)el.inert=false;
       worker?.terminate();worker=null;wait.remove();root.removeAttribute('aria-busy');field.disabled=false;submit.disabled=false;
     }
     for(const el of root.children)if(el!==wait)el.inert=true;
     wait.append(act('Отменить',close));wait.lastChild.focus();
-    function fail(){close();notify('Не удалось разобрать текст. Проверьте подключение и повторите попытку.');}
-    try{
-      worker=new Worker('reader-worker.js');
-      worker.onerror=fail;
-      worker.onmessage=e=>{
+    const data={raw,custom:changes,entries:allEntries.map(w=>[w.hanzi,{id:w.id,pos:w.partOfSpeech,py:w.syllables,alt:alternateEntries.get(w.hanzi)?.syllables}])};
+    const complete=e=>{
         close();
         if(doc?.raw===raw)for(const line of e.data.sentences){
           const prior=doc.sentences[line.id];
           if(prior?.raw===line.raw&&prior.ru)line.ru=prior.ru;
         }
         doc=e.data;custom=changes;
+        for(const line of doc.sentences)if(!line.ru&&han.test(line.raw))line.ru=phrases.lookup(line.raw);
         active=(doc.tokens.find(w=>w.zh&&offset!==null&&w.start<=offset&&w.end>offset)||doc.tokens.find(w=>w.zh)).id;
-        tab=0;opened=offset!==null||!narrow.matches;focusRule=null;translationStatus='';
+        if(offset===null)mode='parallel';
+        tab=offset===null?1:0;opened=offset!==null;focusRule=null;translationStatus='';
         selected.clear();shown.clear();sort='first';filter='all';
         if(offset===null)window.scrollTo(0,0);
         layout();saveDraft();
+        if(mode==='parallel')autoTranslate();
         if(offset!==null)nodes[active]?.scrollIntoView({block:'nearest'});
       };
-      worker.postMessage({raw,custom:changes,entries:allEntries.map(w=>[w.hanzi,{id:w.id,pos:w.partOfSpeech,py:w.syllables,alt:alternateEntries.get(w.hanzi)?.syllables}])});
-    }catch{fail();}
+    let instance,timer;
+    function fallback(){
+      if(instance&&instance!==worker)return;
+      try{complete({data:parseHanziText(data)})}
+      catch{close();status.textContent='Не удалось разобрать текст. Попробуйте разделить его на абзацы.';}
+    }
+    try{
+      instance=worker=new Worker('reader-worker.js?v=3');
+      timer=setTimeout(fallback,5000);
+      instance.onmessage=e=>{clearTimeout(timer);if(worker===instance)complete(e)};
+      instance.onerror=e=>{e.preventDefault?.();clearTimeout(timer);fallback()};
+      instance.onmessageerror=fallback;
+      instance.postMessage(data);
+    }catch{fallback()}
   }
   function prepare(){
     for(const r of doc.rules){
@@ -172,7 +186,7 @@ const reader=(()=>{
   function drawTools(){
     toolbar.replaceChildren();
     const choice=select('Режим чтения',{always:'Текст и пиньинь',hidden:'Оригинал',reveal:'По нажатию',parallel:'Параллельный перевод'},mode,v=>{
-      mode=v;if(v==='parallel'){tab=1;opened=true;}
+      mode=v;if(v==='parallel'){tab=1;opened=true;autoTranslate();}
       shown.clear();refresh();
     });
     toolbar.append(choice);
@@ -180,7 +194,8 @@ const reader=(()=>{
       select('Произношение',{base:'Словарные тоны',speech:'В речи ≈'},spoken?'speech':'base',v=>{spoken=v==='speech';refresh();}));
     const grammar=act('Грамматика',()=>{marks=!marks;focusRule=null;refresh();},'languages');
     grammar.setAttribute('aria-pressed',marks);
-    toolbar.append(grammar,readerMedia.listen(doc.sentences.filter(s=>han.test(s.raw)),'Слушать всё',highlight),act('Панель',()=>toggle(!opened),'panel-left'));
+    toolbar.append(grammar,readerMedia.listen(doc.sentences.filter(s=>han.test(s.raw)),'Слушать всё',highlight),act(opened?'Скрыть панель':'Перевод',()=>{if(!opened)tab=1;toggle(!opened)},'panel-left'));
+
     if(!opened||narrow.matches)toolbar.append(act('Лексика',()=>{tab=3;toggle(true);},'book-open'));
   }
   function highlight(sid){sentenceNodes.forEach((el,i)=>el.classList.toggle('playing',sid===i));}
@@ -190,7 +205,11 @@ const reader=(()=>{
     nodes=[];sentenceNodes=[];area.replaceChildren();
     for(const err of doc.issues)area.append(note(err));
     if(spoken)area.append(note('Приблизительные изменения тонов 一, 不 и соседних третьих тонов. В речи они зависят от пауз и группировки слов.'));
-    if(mode==='parallel')area.append(note(doc.sentences.some(s=>s.ru)?'Машинный перевод · выберите «Оригинал», чтобы скрыть.':ready==='unavailable'?'Перевод предложений в этом браузере недоступен.':'Запустите перевод в панели «Перевод».'));
+    if(mode==='parallel'&&translatable().some(s=>!s.ru)){
+      if(translationStatus)area.append(note(translationStatus));
+      if(task)area.append(act('Остановить перевод',()=>task.abort()));
+      else if(ready==='available')area.append(act('Перевести весь текст',()=>translate(translatable().filter(s=>!s.ru))));
+    }
     const paper=node('div','rd-paper');paper.lang='zh';
     for(const p of doc.paragraphs){
       const line=node('div','rd-paragraph');
@@ -201,9 +220,9 @@ const reader=(()=>{
           const el=act('',()=>choose(w.id,marks&&matches.has(w.id)?2:0),'','rd-token');
           nodes[w.id]=el;
           const ruby=node('ruby','',w.raw);
-          if(mode!=='hidden'){
+          if(mode!=='hidden'&&!(mode==='parallel'&&prefs.visibility==='hidden')){
             const rt=node('rt','',pin(w)+(w.uncertain?' ?':''));
-            if(mode==='reveal'&&!shown.has(w.id))rt.style.visibility='hidden';
+            if((mode==='reveal'||mode==='parallel'&&prefs.visibility==='reveal')&&!shown.has(w.id))rt.style.visibility='hidden';
             ruby.append(rt);
           }
           el.append(ruby);el.setAttribute('aria-label',w.raw);
@@ -211,8 +230,8 @@ const reader=(()=>{
           span.append(el);
         }
         line.append(span);
-        if(mode==='parallel'&&s.ru){
-          const ru=node('div','rd-ru',s.ru);ru.lang='ru';line.append(ru);
+        if(mode==='parallel'&&han.test(s.raw)){
+          const ru=node('div','rd-ru',s.ru||(task||ready==='checking'?'Переводим…':'Перевод пока недоступен'));ru.lang='ru';line.append(ru);
         }
       }
       paper.append(line);
@@ -225,14 +244,14 @@ const reader=(()=>{
   function paint(){
     const rule=doc.rules[focusRule];
     nodes.forEach((el,id)=>{
-      el.classList.toggle('active',id===active);
+      el.classList.toggle('active',opened&&tab===0&&id===active);
       el.classList.toggle('in-rule',!!rule&&tab===2&&rule.ids.includes(id));
     });
   }
   function choose(id,t){
     stopAudio();active=id;tab=t;focusRule=null;opened=true;
-    if(mode==='reveal'){shown.add(id);const rt=$('rt',nodes[id]);if(rt)rt.style.visibility='visible';}
-    paint();drawPanel();saveDraft();
+    if(mode==='reveal'||mode==='parallel'&&prefs.visibility==='reveal'){shown.add(id);const rt=$('rt',nodes[id]);if(rt)rt.style.visibility='visible';}
+    paint();drawTools();drawPanel();saveDraft();
     if(narrow.matches&&nodes[id].getBoundingClientRect().bottom>panel.getBoundingClientRect().top)nodes[id].scrollIntoView({block:'start'});
   }
   function drawPanel(){
@@ -307,35 +326,59 @@ const reader=(()=>{
   function saveSentence(s){
     personal.sentence(s.raw,s.words.map((w,i)=>w.zh?((s.words[i-1]?.zh?' ':'')+(pin(w)||w.raw)):w.raw).join(''),s.ru||'')
   }
+  function autoTranslate(){
+    if(ready!=='available'||task)return;
+    const lines=translatable().filter(s=>!s.ru);
+    if(lines.length)translate(lines)
+  }
+  function wholeTranslation(){
+    return doc.paragraphs.map(p=>p.ids.map(i=>{
+      const s=doc.sentences[i];
+      let ru=(s.ru||s.raw).trim();
+      if(s.ru&&!/[.!?…]$/.test(ru)&&/[。！？!?]/.test(s.raw))ru+='.';
+      return ru;
+    }).join(' ')).join('\n');
+  }
   function translationView(){
-    const s=sentence();
-    body.append(node('p','rd-cn',s.raw),readerMedia.listen([s],'Слушать предложение',highlight),act('В заметки',()=>saveSentence(s),'note'));
-    if(s.ru)body.append(node('p','rd-gloss',s.ru),note('Машинный перевод. Возможны ошибки.'));
+    const pending=translatable().filter(s=>!s.ru);
     if(translationStatus)body.append(note(translationStatus));
-    if(task){body.append(act('Остановить перевод',()=>task.abort()));return;}
-    if(ready==='checking'){body.append(note('Проверяем поддержку перевода…'));return;}
-    if(ready==='unavailable'){
-      body.append(note('Перевод предложений с китайского на русский в этом браузере недоступен. Выберите слово для словарного разбора.'),act('К слову',()=>choose(active,0)));return;
+    if(task)body.append(act('Остановить перевод',()=>task.abort()));
+    else if(pending.length&&ready!=='checking'){
+      if(ready!=='available')body.append(note('Для перевода на устройстве может понадобиться загрузка языковой модели.'));
+      body.append(act('Перевести весь текст',()=>translate(pending)))
     }
-    body.append(note('Перевод выполняется на устройстве. Для загрузки языковой модели может понадобиться интернет.'));
-    if(!s.ru)body.append(act('Перевести предложение',()=>translate([s])));
-    const pending=translatable().filter(x=>!x.ru);
-    if(pending.length)body.append(act('Перевести весь текст',()=>translate(pending)));
-    if(translatable().some(x=>x.ru))body.append(act(mode==='parallel'?'Скрыть перевод':'Показать рядом',()=>{mode=mode==='parallel'?'always':'parallel';refresh();}));
+    if(!pending.length&&translatable().length>1){
+      const translation=wholeTranslation();
+      body.append(node('p','rd-whole',translation),act('Скопировать перевод',()=>copyText(translation),'copy'));
+    }
+    body.append(act(mode==='parallel'?'Скрыть перевод':'Показать рядом',()=>{mode=mode==='parallel'?'always':'parallel';refresh()}));
+    for(const s of translatable()){
+      const item=node('div','rd-translated');
+      item.append(node('p','rd-cn',s.raw),node('p','rd-gloss',s.ru||(task?'Переводим…':'Перевод пока недоступен')),
+        readerMedia.listen([s],'Слушать предложение',highlight),act('В заметки',()=>saveSentence(s),'note'));
+      if(!s.ru&&!task&&pending.length>1&&!['checking','unavailable'].includes(ready))item.append(act('Перевести предложение',()=>translate([s])));
+      body.append(item)
+    }
   }
   async function translate(lines){
-    if(task)return;
+    if(task||!lines.length)return;
+    mode='parallel';drawTools();
     const controller=task=new AbortController();
     const timer=setTimeout(()=>controller.abort(),120000);
-    translationStatus='Переводим…';drawPanel();
+    translationStatus=readerMedia.usesModel()?'Перевод на устройстве… При первом запуске загружается около 62 МБ.':'Переводим…';drawPanel();renderText();
     try{
-      await readerMedia.translate(lines,controller.signal,(line,ru)=>{line.ru=ru;});
-      if(task===controller){translationStatus='';mode='parallel';}
+      await readerMedia.translate(lines,controller.signal,(line,ru)=>{if(task!==controller||!ru.trim())return;
+        line.ru=ru.trim();
+        const view=sentenceNodes[line.id]?.nextElementSibling;
+        if(view?.classList.contains('rd-ru'))view.textContent=line.ru;
+      });
+      if(task===controller){translationStatus='';ready='available'}
     }catch{
-      if(task===controller)translationStatus=controller.signal.aborted?'Перевод остановлен.':'Модель недоступна. Проверьте подключение и повторите попытку.';
+      if(task===controller&&!controller.signal.aborted)for(const s of lines)if(!s.ru)s.ru=phrases.lookup(s.raw);
+      if(task===controller)translationStatus=lines.every(s=>s.ru)?'':controller.signal.aborted?'Перевод остановлен.':'Модель недоступна. Проверьте подключение и повторите попытку.';
     }finally{
       clearTimeout(timer);
-      if(task===controller){task=null;refresh();}
+      if(task===controller){task=null;renderText();drawPanel();saveDraft();}
     }
   }
   function vocabView(){
@@ -373,7 +416,7 @@ const reader=(()=>{
       const open=act('',()=>{choose(w.id,0);nodes[w.id].scrollIntoView({block:'center'});},null,'rd-lex');
       open.append(node('strong','',w.raw),node('small','',mode==='hidden'||mode==='reveal'&&!shown.has(w.id)?'':pin(w)),
         note([entry?.translation||hint(w)||'Без статьи',entry?.hsk?'HSK '+entry.hsk.level:'',sort==='freq'?'× '+count:''].filter(Boolean).join(' · ')));
-      item.append(open);
+      item.append(open,entry?wordAudio(entry):audioButton(w.raw,'Прослушать слово'));
       if(entry)item.append(personal.bookmark(entry));
       body.append(item);
     }
@@ -385,13 +428,13 @@ const reader=(()=>{
   function copyMenu(){
     const d=modal('Копировать');
     const add=(label,get)=>d.append(act(label,()=>copyText(get(),d),'copy','line-action share'));
-    const blocks=fn=>doc.paragraphs.map(p=>p.ids.map(id=>fn(doc.sentences[id])).join('')).join('\n');
+    const blocks=(fn,sep='')=>doc.paragraphs.map(p=>p.ids.map(id=>fn(doc.sentences[id])).join(sep)).join('\n');
     const py=s=>s.words.map((w,i)=>w.zh?((s.words[i-1]?.zh?' ':'')+(pin(w)||w.raw)):w.raw).join('');
     add('Исходный текст',()=>doc.raw);
     add('Пиньинь',()=>blocks(py));
     add('Текст и пиньинь',()=>blocks(s=>s.raw+'\n'+py(s)+'\n'));
     if(translatable().every(s=>s.ru)){
-      add('Русский перевод',()=>blocks(s=>s.ru||s.raw));
+      add('Русский перевод',wholeTranslation);
       add('Текст и перевод',()=>blocks(s=>s.raw+'\n'+(s.ru||'')+'\n'));
     }else if(sentence().ru)add('Перевод предложения',()=>sentence().ru);
     add('Лексика',()=>[...lexicon.values()].map(({w})=>[w.raw,pin(w),word(w)?.translation||hint(w)].filter(Boolean).join(' — ')).join('\n'));

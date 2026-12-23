@@ -53,7 +53,7 @@ const course=(()=>{
    const dictation=(id+Number(alt))%3===0&&hasRecording(example);
    const heard=[c,b,d,a].find(canHear);
    if(!dictation&&heard)list.push(T.make(heard,0,'ear',{dir:['hear','spell','py','tone'][(id+Number(alt))%4]}));
-   if(id>1){
+   if(id>1&&T.db.completed?.[id-1]){
      const past=syllabus[id-2].ids;
      list.push(T.make(past[(id+Number(alt))%4],0,'choice',{dir:'zh'}))
    }
@@ -63,7 +63,43 @@ const course=(()=>{
    const simple=shuffled.find(k=>word(k).hanzi.length===1);
    if(id%2===0&&simple)list.push(T.make(simple,0,'ink',{dir:id<7?'trace':'memory'}));
    else list.push(T.make(a,0,'py',{dir:'strict'}));
+   const beginner=!T.db.completed?.[id];
+   if(beginner){
+     const practice=list[4];
+     practice.dir='ru';practice.skill='match';
+     // Recognise words before practising tones and sentence structure.
+     const opening=[list[0],practice,list[3],list[2],list[1],list[5]];
+     if(id<=3){
+       opening[0].dir=opening[0].skill='ru';
+       opening[2].dir=opening[2].skill='zh';
+       opening[5]=create(d,'pyPick','strict');
+       opening[3].k=shuffled.find(k=>word(k).tones.length===1)||b;
+     }
+     list.splice(0,6,...opening);
+     for(let j=6;j<list.length;j++){
+       const q=list[j];
+       if(id<=3&&q.mode==='ear')list[j]=T.make(q.k,0,'ear',{dir:'hear'});
+       if(id<=3&&q.mode==='dictation')list[j]=create(anchor,'order','grammar',rule);
+       if(id<=3&&q.mode==='fix')list[j]=create(anchor,'order','grammar',rule);
+       if(id<=3&&q.mode==='py')list[j]=T.make(multi||a,0,'tone',{dir:'all'});
+     }
+   }
+   for(const q of list)prepare(q,l);
    return list
+ }
+ function prepare(q,l){
+   const first=!T.db.completed?.[l.id];
+   q.scaffold=first&&l.id<=6&&!q.retry;
+   if(!q.options.length&&q.mode!=='pyPick')return q;
+   const pool=T.shuffle([...l.ids]).concat(T.shuffle(syllabus.slice(0,l.id-1).filter(x=>T.db.completed?.[x.id]).flatMap(x=>x.ids)));
+   const picked=[q.k];
+   for(const k of pool){
+     if(picked.length>=(first&&l.id<=3?3:4))break;
+     if(picked.some(a=>word(a).pinyinNumbered===word(k).pinyinNumbered||word(a).translation===word(k).translation))continue;
+     picked.push(k)
+   }
+   q[q.mode==='pyPick'?'bank':'options']=T.shuffle(picked);
+   return q
  }
  function current(){return syllabus.find(l=>!T.db.completed?.[l.id])}
  function open(l,begin){begin(tasks(l),false,l.id)}
@@ -91,7 +127,7 @@ const course=(()=>{
  }
  function exercise(ctx){
    const {q,box,controls,extra,el,btn,note,block,actions,finish,next,redraw,skip}=ctx,m=q.mode,w=word(q.k),t=text(q);
-   const sound=(s,label='Слушать')=>audioButton(s,label,true,{local:true,onFail:skip});
+   const sound=(s,label='Слушать',z)=>audioButton(s,label,true,{local:true,onFail:skip,suffix:z?.alternate?'-'+z.pinyinNumbered:''});
    const han=s=>el('phrase',s);
    const button=(label,fn)=>{const b=btn(label,fn,'main');actions.primary=b;controls.append(b);return b};
    if(!q.g&&q.dir.startsWith('sound'))extra.append(btn('Нет звука · пропустить',skip));
@@ -100,12 +136,13 @@ const course=(()=>{
      if(m==='gap')wordBoard(box,{task:t,bank:q.bank,initial:q.slots||q.picked,frozen:true});
      const detail=t?(q.g===1?answerFeedback.explain(t,q.answer):t.explain):q.info;
      answerFeedback.panel(box,q.g>1,q.g===1?'Стоит повторить':'Верно',detail);
+     if(q.g>1&&q.hints.length)box.append(note('Решено с помощью'));
      if(t){
        const ex=G.map.get(q.rule).examples[m==='gap'?(q.alt?2:1):0];
        box.append(han(t.answers[0]),el('reading',ex.tokens.map(t=>t.py.join('')+(t.comma?',':'')).join(' ')),note(ex.ru),block(audioButton(t.answers[0],'Слушать',true),btn('Открыть правило',()=>push({page:'grammar',grammar:{tab:'rule',id:q.rule}}))));
      }else if(m==='pairs'){
-       for(const k of q.group){const z=word(k);box.append(block(z.hanzi+' · '+z.pinyin+' — '+z.translation,audioButton(z.hanzi)))}
-     }else box.append(han(w.hanzi),el('reading',w.pinyin),note(w.translation),audioButton(w.hanzi,'Слушать',true));
+       for(const k of q.group){const z=word(k);box.append(block(z.hanzi+' · '+z.pinyin+' — '+z.translation,wordAudio(z)))}
+     }else box.append(han(w.hanzi),el('reading',w.pinyin),note(w.translation),audioButton(w.hanzi,'Слушать',true,{suffix:w.alternate?'-'+w.pinyinNumbered:''}));
      if(t&&m!=='gap'&&q.g===1)box.append(note('Ваш вариант · '+theory.annotate(q.answer)));
      button('Продолжить',next);return
    }
@@ -113,7 +150,7 @@ const course=(()=>{
      const audio=q.dir.startsWith('sound'),grid=el('pairs'),matched=q.matched??=[];
      const ok=button('Проверить',()=>finish(!q.missed,q.missed?'Проверьте пары, в которых возникли трудности.':'Все пары совпали.'));
      const msg=note('');msg.role='status';
-     box.append(note('Соедините пары'),grid,msg);
+     box.append(note('Соедините пары'),note('Выберите по одному варианту в каждом столбце. Подсказка относится к выбранной паре.'),grid,msg);
      const buttons=[[],[]];
      function paint(){
        buttons.forEach((a,i)=>a.forEach(([b,k])=>{b.disabled=matched.includes(k);b.setAttribute('aria-pressed',q['side'+i]===k);b.classList.toggle('matched',b.disabled);if(b.disabled)answerFeedback.mark(b,true)}));
@@ -132,23 +169,33 @@ const course=(()=>{
          else{q.missed=true;q.k=q.side0;const z=word(q.side0);msg.textContent='Проверьте пару. '+z.hanzi+' · '+z.pinyin+' — '+z.translation+'.'}
          q.side0=q.side1=null
        }
+       refreshPair()
        paint()
      }
      for(const [i,ids] of [q.group,q.right].entries()){
        const col=el('column');grid.append(col);
        ids.forEach((k,j)=>{
-         const z=word(k),b=i===0&&audio?sound(z.hanzi,'Звук '+(j+1)):btn(i===0||q.dir==='soundZh'?z.hanzi:q.dir==='py'?z.pinyin:z.translation,()=>choose(i,k));
+         const z=word(k),b=i===0&&audio?sound(z.hanzi,'Звук '+(j+1),z):btn(i===0||q.dir==='soundZh'?z.hanzi:q.dir==='py'?z.pinyin:z.translation,()=>choose(i,k));
          if(i===0&&audio)b.addEventListener('click',()=>choose(i,k));
          buttons[i].push([b,k]);col.append(b)
        })
      }
-     paint();return
+     function refreshPair(){
+       box.querySelector('.coach-help')?.remove();
+       extra.querySelector('.coach-toggle')?.remove();
+       coach.mount(ctx)
+     }
+     paint();refreshPair();return
+   }
+   if(['pyPick','pyFix','pyMissing'].includes(m)){
+     box.append(audioButton(w.hanzi,'Послушать',true));
+     if(m!=='pyPick')box.append(note('Введите знаки тонов или цифры. Например, mā = ma1.'));
    }
    if(m==='pyPick'){
      box.append(note('Выберите пиньинь'),han(w.hanzi));
      const b=button('Проверить',()=>finish(q.answer===q.k,q.answer===q.k?'':word(q.answer).pinyin+' — чтение '+word(q.answer).hanzi));
      b.disabled=!q.answer;
-     box.append(block(...q.bank.map(k=>{const a=btn(word(k).pinyin,()=>{q.answer=k;redraw()});a.setAttribute('aria-pressed',q.answer===k);return a})));return
+     box.append(block(...q.bank.map(k=>{const a=btn(word(k).pinyin,()=>{q.answer=k;redraw()});a.setAttribute('aria-pressed',q.answer===k);return a})));coach.mount(ctx);return
    }
    if(m==='pyFix'||m==='pyMissing'){
      const missing=m==='pyMissing',prefix=w.syllables.slice(0,-1).join(' ');
@@ -156,7 +203,7 @@ const course=(()=>{
      const input=node('input','tr-answer');input.value=q.answer;input.placeholder='Пиньинь с тонами';input.setAttribute('aria-label',input.placeholder);input.maxLength=80;input.autocomplete='off';
      const b=button('Проверить',()=>finish(...T.check({...q,answer:(missing?prefix+' ':'')+q.answer})));
      input.oninput=()=>{q.answer=input.value;b.disabled=!q.answer.trim();T.save()};input.oninput();
-     input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)b.click()};box.append(input);return
+     input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)b.click()};box.append(input);coach.mount(ctx);return
    }
    const gap=m==='gap',listen=m==='dictation';
    if(listen)box.append(note('Соберите услышанное предложение'),sound(t.answers[0]));
@@ -169,9 +216,14 @@ const course=(()=>{
    }});
    actions.nums=board.tiles;
    extra.append(clear);
-   const update=fn=>()=>{fn();redraw()};
-   if(!listen)extra.append(btn('Подсказка',update(()=>{q.hints=['Правило']})));
-   if(q.hints.length)box.append(note(theory.annotate(t.explain)))
+   if(q.scaffold&&!listen){
+     const ex=G.map.get(q.rule).examples[gap?(q.alt?2:1):0];
+     const tokens=gap?t.tokens.filter(x=>!x.gap):ex.tokens;
+     const labels=Object.fromEntries([['他','он'],['她','она'],['我','я'],['你','ты'],['是','быть'],['呢','а …?'],['谁','кто'],['的','принадлежность'],['了','изменение'],['在','в'],['每天','каждый день'],['去','идти'],['怎么','как']]);
+     const gloss=z=>labels[z]||entries.get(z)?.translation;
+     box.append(node('div','coach-words',(gap?tokens:[...tokens].sort((a,b)=>a.z.localeCompare(b.z))).map(x=>x.z+' ('+x.py.join('')+')'+(gloss(x.z)?' — '+gloss(x.z):'')).join('  ·  ')))
+   }
+   coach.mount({...ctx,t})
  }
- return {kind,home,open,repeat,current,exercise,tasks,canHear}
+ return {prepare,kind,home,open,repeat,current,exercise,tasks,canHear}
 })();

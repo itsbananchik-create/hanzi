@@ -106,12 +106,17 @@ const training=(()=>{
    q.g=g;
    const {k,skill,mode,dir,id,idx,answer}=q;
    db.log.push({resolves:q.resolves,alt:q.alt,rule:q.rule,group:q.group,k,skill,mode,dir,id,idx,answer,t,g,srs,session:r.id,hints:q.hints.length});
-   if(g===1&&!q.retry&&!r.srs&&r.tasks.slice(r.i+1).some(t=>!t.retry)&&!r.tasks.some(t=>t.retry&&t.k===q.k&&t.skill===q.skill))r.tasks.push({...(typeof course==='undefined'?make(k,0,mode,q):course.repeat(q,true)),retry:true});
+   const assisted=r.lesson&&q.hints.length&&g>1&&q.mode!=='ink'&&r.tasks.filter(x=>x.assistedRetry).length<2;
+   if((g===1||assisted)&&!q.retry&&!r.srs&&r.tasks.slice(r.i+1).some(t=>!t.retry)&&!r.tasks.some(t=>t.retry&&t.k===q.k&&t.skill===q.skill)){
+     const again={...(typeof course==='undefined'?make(k,0,mode,q):course.repeat(q,q.mode!=='pyPick'||!r.lesson||r.lesson>3)),retry:true,assistedRetry:!!assisted};
+     if(r.lesson)course.prepare(again,syllabus[r.lesson-1]);
+     r.tasks.push(again)
+   }
    save()
  }
  const spoken=w=>w.tones.map((x,i)=>x==='3'&&w.tones[i+1]==='3'?'2':w.hanzi[i]==='不'&&w.tones[i+1]==='4'?'2':w.hanzi[i]==='一'&&/[1234]/.test(w.tones[i+1])?(w.tones[i+1]==='4'?'2':'4'):x);
  function check(q){
-   const w=keys.get(q.k),a=q.answer.trim(),ear=q.mode==='ear',diff=(i,t)=>'Слог '+(i+1)+' · '+w.syllables[i]+'. '+(t==='5'?'Нейтральный тон.':'Нужен тон '+t+'.');
+   const w=keys.get(q.k),a=q.answer.trim(),ear=q.mode==='ear',diff=(i,t)=>'Слог '+(i+1)+' · '+w.syllables[i]+'. '+(t==='5'?'Нейтральный тон.':'Тон '+t+' — '+coach.tone[t]+'.');
    if(q.options.length){const chosen=keys.get(a);return [a===q.k,a===q.k?'':chosen.hanzi+' — '+chosen.translation+'. Здесь подходит '+w.hanzi+' — '+w.translation+'.']}
    if(q.mode==='input'){
      const ok=q.dir==='ru'?meanings(w).includes(norm(a)):co(norm(a).replaceAll(' ',''))===w.hanzi;

@@ -173,6 +173,7 @@ const grammarPage=(()=>{
      [...formula.children].forEach((b,k)=>b.setAttribute('aria-pressed',i===k));
      const note=(roles[label]||r.info)+' '+(i===0?'В этой схеме открывает фразу.':'Следует за «'+ex.groups[i-1]+'».')+(i<r.form.length-1?' Дальше идёт «'+ex.groups[i+1]+'».':'');
      detail.replaceChildren(n('strong','',theory.annotate(ex.groups[i].replace('，',''))+' · '+(labels[label]||label)),p(theory.annotate(note)));
+     detail.append(audioButton(ex.groups[i],'Прослушать фрагмент'));
      if(r.id==='order')detail.append(muted(['Я','Каждый день','Изучаю','Китайский язык'][i]));
    }
    r.form.forEach((code,i)=>{
@@ -183,7 +184,7 @@ const grammarPage=(()=>{
    });
    detail.setAttribute('aria-live','polite');choose(0);
    detail.hidden=true;formula.addEventListener('click',()=>detail.hidden=false);
-   structure.append(formula,p(ex.ru),detail);
+   structure.append(formula,p(ex.ru),audioButton(ex.text,'Слушать фразу',true),detail);
    const examples=section('Примеры');
    for(const e of r.examples)examples.append(example(e,r));
    section('Употребление').append(p(theory.annotate(r.usage)));
@@ -197,7 +198,7 @@ const grammarPage=(()=>{
        for(const id of pair.ids){
          const item=map.get(id),box=n('div','gm-compare');
          box.append(id===r.id?n('strong','',item.title):link(item),p(item.form.map(c=>labels[c]||c).join(' + ')),p(theory.annotate(item.info)),cn(item.examples[0].text),muted(item.examples[0].tokens.map(t=>t.py.join('')).join(' ')),p(item.examples[0].ru),muted(theory.annotate(item.usage)));
-         compare.append(box);
+         box.append(audioButton(item.examples[0].text,'Слушать пример',true));compare.append(box);
        }
      }
    }
@@ -227,7 +228,7 @@ const grammarPage=(()=>{
        if(w){
          detail.append(n('span','',w.translation),audioButton(w.hanzi,'Прослушать '+t.z),personal.bookmark(w),btn('Карточка',()=>push({page:'grammar',word:w})));
          personal.syncMarks();
-       }else detail.append(muted('В Hanzi пока нет отдельной статьи.'));
+       }else detail.append(audioButton(t.z,'Прослушать '+t.z),muted('В Hanzi пока нет отдельной статьи.'));
        detail.append(button('Закрыть','x',()=>detail.replaceChildren()));
      },'gm-word');
      b.lang='zh';
@@ -326,8 +327,20 @@ const grammarPage=(()=>{
      if(t.self)solve.append(muted('Сравните свой перевод с образцом и оцените его самостоятельно.'));
    }
    if(!frozen){
-     bar.append(check,btn('Подсказка',()=>{s.hint=true;redraw();}));
-     if(s.hint)box.append(muted(theory.annotate(t.type==='order'?'Схема · '+r.form.join(' + '):t.type==='compare'?'Сопоставьте смысл фразы и положение пропуска. Тема — '+pairs.find(x=>x.ids[0]===t.rule).title:t.type==='gap'?'Определите функцию пропуска. Тема — '+category(r)+'. '+(r.form.findIndex(x=>r.keys.includes(x))===0?'Обратите внимание на начало фразы.':'Посмотрите, какие слова стоят рядом с пропуском.'):r.info)));
+     bar.append(check);
+     const stage=Number(s.hint)||0;
+     if(stage<2)bar.append(btn(stage?'Показать пример':'Подсказка',()=>{s.hint=stage+1;redraw()}));
+     if(stage){
+       const panel=n('div','coach-help');
+       panel.setAttribute('role','status');
+       const ex=r.examples[t.type==='order'||t.type==='fix'?1:0];
+       const tips=t.type==='compare'?t.links.map(id=>map.get(id).info).join(' '):
+         t.type==='gap'?coach.sentence({mode:'gap',rule:r.id},t)[0]:
+         t.type==='order'?r.info+' '+r.form.join(' → '):r.info;
+       panel.append(p(theory.annotate(tips)));
+       if(stage>1)panel.append(cn(ex.text),muted(ex.tokens.map(x=>x.py.join('')).join(' ')),p(ex.ru),audioButton(ex.text,'Слушать пример',true));
+       box.append(panel)
+     }
    }else{
      const ok=s.marks[t.id],feedback=n('div','gm-feedback');
      feedback.setAttribute('role','status');
@@ -346,6 +359,7 @@ const grammarPage=(()=>{
        }else answerFeedback.mark(solve.querySelector('textarea'),ok)
      }
      feedback.append(n('h3','',!s.checked?'Самопроверка':ok?'✓  Верно':'×  Стоит повторить'),p(theory.annotate(t.answers.join(' / '))),p(theory.annotate(s.checked&&!ok?answerFeedback.explain(t,s.answer):t.explain)));
+     if(/\p{Script=Han}/u.test(t.answers[0]))feedback.append(audioButton(t.answers[0],'Слушать ответ',true));
      if(!s.checked)feedback.append(muted('Другие формулировки возможны. Проверьте смысл и порядок слов.'),btn('Мой ответ верный',()=>mark(true),'primary'),btn('Нужно повторить',()=>mark(false)));
      else feedback.append(btn(s.at+1===s.ids.length?'Завершить':'Далее',()=>{
        clear();if(++s.at>=s.ids.length){s.done=true;progress.results.push({date:Date.now(),ok:score(),total:s.ids.length,answers:{...s.marks}});}

@@ -56,3 +56,12 @@ https://huggingface.co/myshell-ai/MeloTTS-Chinese
 Шрифты и знаки — fonts/inter.txt, fonts/noto-sans-sc.txt, fonts/ma-shan-zheng.txt и font-license.txt. Лицензия Ma Shan Zheng сохранена с предыдущей версией. Происхождение контуров фирменных знаков и права на существующий фон ink.webp отдельно не документированы. Требуется подтверждение владельца.
 Инструмент подготовки данных pypinyin — vendor/pypinyin.txt.
 Подробный отчёт и указатель лицензий — learning-report.html.
+
+23.12.2026 · Локальный перевод и произношение
+Bergamot Translator 0.4.9, Project Bergamot contributors, MPL 2.0, vendor/mt/LICENSE.txt.
+https://github.com/browsermt/bergamot-translator · https://www.npmjs.com/package/@browsermt/bergamot-translator/v/0.4.9
+Файлы JS доступны в vendor/mt/. В worker/translator-worker.js изменена загрузка WebAssembly для совместимости с типами файлов сервера.
+Mozilla Firefox Translations, zh-Hans → en 2.0a1 и en → ru 1.0a2, MPL 2.0. Оригинальные адреса в vendor/mt/origins.json. Данные разбиты на части для загрузки, без изменения весов.
+https://github.com/mozilla/translations · https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models/records
+Дополнительные записи и слоги синтезированы локально моделью MeloTTS Chinese (MyShell.ai, MIT, vendor/melo-license.txt), версия ONNX https://huggingface.co/csukuangfj/vits-melo-tts-zh_en и таблица фонем https://github.com/myshell-ai/MeloTTS/blob/main/melo/text/opencpop-strict.txt
+Пиньинь для синтеза взят из словаря, упражнений и примеров Hanzi, pinyin-pro и pypinyin. Записи синтетические. Послоговое чтение не воспроизводит естественную интонацию предложения.

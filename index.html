@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <script src="preferences.js"></script>
+  <script src="preferences.js?v=28"></script>
   <title>Hanzi — китайский словарь</title>
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="fonts/type.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=30">
   <link rel="stylesheet" href="settings.css">
   <script>
     window.addEventListener('error',event=>{
@@ -31,8 +31,9 @@
   <link rel="stylesheet" href="card.css">
   <script defer src="strokes.js"></script>
   <script defer src="readings.js"></script>
-  <script defer src="recordings.js"></script>
-  <script defer src="settings.js"></script>
+  <script defer src="recordings.js?v=28"></script>
+  <script defer src="mandarin.js?v=28"></script>
+  <script defer src="settings.js?v=28"></script>
   <link rel="stylesheet" href="personal.css">
   <script defer src="notebook.js"></script>
 
@@ -43,30 +44,33 @@
   <script defer src="course-data.js"></script>
   <script defer src="catalog-data.js"></script>
   <script defer src="catalog.js"></script>
-  <script defer src="routes.js"></script>
+  <script defer src="routes.js?v=29"></script>
   <link rel="stylesheet" href="reader.css">
-  <script defer src="reader-media.js"></script>
-  <script defer src="reader.js"></script>
+  <script defer src="reader-media.js?v=28"></script>
+  <script defer src="reader.js?v=28"></script>
   <link rel="stylesheet" href="grammar.css">
   <script defer src="vendor/opencc.js"></script>
   <script defer src="grammar-data.js"></script>
   <script defer src="grammar-exercises.js"></script>
   <script defer src="word-board.js"></script>
   <script defer src="vendor/pinyin.js"></script>
-  <script defer src="theory.js"></script>
-  <script defer src="grammar.js"></script>
-  <link rel="stylesheet" href="learn.css">
+  <script defer src="reader-core.js?v=28"></script>
+  <script defer src="theory.js?v=31"></script>
+  <script defer src="grammar.js?v=31"></script>
+  <link rel="stylesheet" href="learn.css?v=31">
   <script defer src="vendor/fsrs.js"></script>
-  <script defer src="learn-engine.js"></script>
+  <script defer src="learn-engine.js?v=31"></script>
   <script defer src="learn-pen.js"></script>
-  <script defer src="course.js"></script>
-  <script defer src="learn.js"></script>
+  <script defer src="coach.js"></script>
+  <script defer src="course.js?v=31"></script>
+  <script defer src="learn.js?v=31"></script>
   <link rel="stylesheet" href="notes.css">
   <link rel="stylesheet" href="answer-feedback.css">
   <script defer src="answer-feedback.js"></script>
   <script defer src="notes-store.js"></script>
   <script defer src="personal.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="phrase-translation.js"></script>
+  <script defer src="app.js?v=30"></script>
 </head>
 <body>
   <svg aria-hidden="true" style="display:none"><symbol id="i-reader" viewBox="0 0 24 24"><path d="M4 6h16M4 11h10M4 16h6"/><circle cx="17" cy="16" r="3.5"/><path d="m20 19 2 2"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><path d="M3 4H21V17H3ZM12 17V21M8 21H16"/></symbol>
@@ -217,10 +221,19 @@
     <div id="content" tabindex="-1" aria-live="polite"></div>
     <div id="notice" role="status" hidden></div>
   </main>
-  <template id="about"><article class="story">
+  <template id="about"><article class="story about-page">
+          <div class="about-intro"><img src="icon.svg" width="52" height="52" alt=""><div><h2>Hanzi</h2>Учебный словарь китайского языка</div></div>
+          <p>Hanzi помогает тем, кто начинает изучать китайский язык. Здесь можно узнать значение слова, разобрать предложение и потренироваться в написании иероглифов.</p>
           <h2>Почему я создал Hanzi</h2>
           <p>Я начал изучать китайский язык два года назад. На занятиях мне часто нужно проверить значение слова, уточнить тон или посмотреть, как пишется иероглиф. В известных онлайн-словарях мне порой трудно найти эти сведения, а их оформление не всегда приятно для глаз.</p>
           <p>Так появилась идея Hanzi. Я хотел сделать словарь, которым мне самому было бы удобно пользоваться во время урока. Здесь можно открыть одну карточку и сразу увидеть перевод, пиньинь, пример предложения и порядок написания черт.</p>
+          <h2>С чего начать</h2>
+          <p>Введите в поиске 学习, xuéxí, xue2xi2 или «учиться» и нажмите «Найти». В карточке можно прослушать слово и посмотреть, как пишется каждый знак.</p>
+          <p>В «Разборе текста» вставьте предложение, например 我每天学习汉语。 Под фразой появится перевод. Нажмите на отдельное слово, чтобы изучить его подробнее.</p>
+          <p>Сохраняйте слова в «Заметки», а затем откройте «Обучение» → «Мои тренировки». Там можно заниматься по заметкам и повторять слова по расписанию.</p>
+          <h2>Данные и источники</h2>
+          <p>Прогресс и заметки сохраняются в этом браузере. Перед очисткой данных сайта сделайте резервные копии. Перевод выполняется на устройстве, его точность зависит от доступных языковых моделей и словаря.</p>
+          <p><a href="sources.txt">Источники материалов</a> · <a href="learning-report.html#licenses">Лицензии</a></p>
         </article></template>
   <template id="writing">
     <div class="writing">

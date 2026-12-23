@@ -241,3 +241,13 @@ details[open] svg {transform:rotate(90deg)}
   #search-button[aria-busy=true]::after {animation:none}
 }
 #content:focus {outline:none}
+.about-page{max-width:680px;padding:8px 0;line-height:1.65}
+.about-intro{display:flex;gap:16px;align-items:center;margin:0 0 24px;color:var(--muted);font-size:14px}
+.about-intro h2{font-size:26px;font-weight:580;letter-spacing:-.6px;color:var(--text)}
+.about-page>h2{margin-top:32px;font-weight:550}
+.about-page a{color:var(--ink);text-underline-offset:4px}
+.imperial-portrait{display:grid;justify-items:center;gap:24px;max-width:560px;margin:auto;text-align:center}
+.imperial-portrait img{width:min(100%,60vw,248px);aspect-ratio:1;display:block;border-radius:14px}
+.imperial-portrait h1{font:500 clamp(30px,3.6vw,42px)/1.1 Georgia,serif;text-wrap:balance;color:var(--text);margin:0}
+.imperial-portrait h1:after{content:"";display:block;width:44px;height:3px;background:var(--ink);margin:16px auto}
+.imperial-portrait p{font-size:clamp(16px,1.6vw,17px);line-height:1.6;color:var(--text);margin:0;text-wrap:balance}

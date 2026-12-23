@@ -166,8 +166,8 @@ function renderEntry(word){
     const block=section('Счётные слова');
     for(const [z,py,note,ex,expy] of data.classifiers){
       const line=node('div','pair'),head=node('div','inline-zh');
-      head.append(zhLink(z),readingNode(formatSentence(py)));
-      const sample=node('div','inline-zh');sample.append(zhLink(ex),readingNode(formatSentence(expy)));
+      head.append(zhLink(z),readingNode(formatSentence(py)),audioButton(z,'Прослушать '+z));
+      const sample=node('div','inline-zh');sample.append(zhLink(ex),readingNode(formatSentence(expy)),audioButton(ex,'Прослушать '+ex));
       line.append(head,node('p','',theory.annotate(note)),sample);block.append(line);
     }
     article.append(block);
@@ -175,7 +175,7 @@ function renderEntry(word){
   if(data.pairs.length){
     const block=section('Частые сочетания');
     for(const [z,py,ru] of data.pairs){
-      const line=node('div','pair');line.append(zhLink(z),readingNode(formatSentence(py)),node('p','',ru));block.append(line);
+      const line=node('div','pair'),term=node('div','inline-zh');term.append(zhLink(z),audioButton(z,'Прослушать '+z));line.append(term,readingNode(formatSentence(py)),node('p','',ru));block.append(line);
     }
     article.append(block);
   }
@@ -183,8 +183,8 @@ function renderEntry(word){
     const block=section('В чём разница?'),compare=node('div','contrast');
     data.comparison.forEach(([id,note,ex,ru])=>{
       const w=entriesById.get(id),unit=node('div'),head=node('div','inline-zh');
-      head.append(w.id===word.id?node('span','zh-link',w.hanzi):zhLink(w.hanzi),readingNode(formatWord(w)),w.translation);
-      unit.append(head,node('p','usage',theory.annotate(note)),zhLink(ex),readingNode(theory.reading(ex)),node('p','',ru));compare.append(unit);
+      head.append(w.id===word.id?node('span','zh-link',w.hanzi):zhLink(w.hanzi),readingNode(formatWord(w)),w.translation,wordAudio(w));
+      unit.append(head,node('p','usage',theory.annotate(note)),zhLink(ex),readingNode(theory.reading(ex)),audioButton(ex),node('p','',ru));compare.append(unit);
     });
     block.append(compare);article.append(block);
   }
@@ -193,7 +193,7 @@ function renderEntry(word){
     for(const c of new Set(word.hanzi)){
       const child=entries.get(c);if(!child)continue;
       const row=wordRow(child);
-      if(!otherReadings[c]&&child.syllables[0]===word.syllables[word.hanzi.indexOf(c)])row.append(audioButton(c,'Прослушать '+c));
+      row.append(wordAudio(child));
       block.append(row);
     }
     article.append(block);
@@ -204,7 +204,7 @@ function renderEntry(word){
       const child=entriesById.get(id);
       if(!child||word.hanzi.includes(child.hanzi))continue;
       const row=wordRow(child);
-      $('.labels',row).textContent=topic;block.append(row);
+      $('.labels',row).textContent=topic;row.append(wordAudio(child));block.append(row);
     }
     if(block.childElementCount>1)article.append(block);
   }

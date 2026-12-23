@@ -58,13 +58,21 @@ const theory = (()=>{
    const translation=node('div','th-translation');
    translation.append(node('span','',t.ru),audioButton(t.text,'Прослушать фразу'));
    phrase.append(line,translation);
+   if(l.id===1)box.append(node('p','coach-start','Начните с фразы. Сверху показано, как звучит каждое слово, снизу — что оно значит. Нажмите на динамик и повторите вслух.'));
    box.append(title,intro,phrase,node('p','th-tip',annotate(t.tip)));
    const words=node('div','th-list');
    for(const id of l.ids){
      const w=entriesById.get(id),row=node('div','th-word');
      row.append(node('strong','',w.hanzi),node('span','th-py',w.syllables.join('')),node('span','',w.translation),audioButton(w.hanzi,'Прослушать '+w.hanzi));words.append(row)
    }
-   box.append(node('h3','th-heading','Слова урока'),words)
+   box.append(node('h3','th-heading','Слова урока'),words);
+   if(l.id<=3){
+     const guide=node('details','coach-guide');
+     guide.append(node('summary','','Как читать пиньинь и тоны'),node('p','',coach.guide));
+     for(let i=1;i<=5;i++)guide.append(node('div','',coach.glyph[i]+'   ·   '+i+' — '+coach.tone[i]));
+     guide.append(node('p','','В словаре 你好 (nǐ hǎo) записывают с двумя третьими тонами. При встрече вы услышите ní hǎo. Первый тон в этой паре меняется на второй.'),audioButton('你好','Послушать приветствие',true));
+     box.append(guide)
+   }
  }
  function show(l){
    stopAudio();

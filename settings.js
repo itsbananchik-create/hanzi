@@ -1,5 +1,5 @@
 'use strict';
-const themes=[['light','Светлая','sun'],['dark','Тёмная','moon'],['system','Системная','monitor']];
+const themes=[['light','Светлая','sun'],['dark','Тёмная','moon']];
 function updatePrefs(changes,reset=false){
   const before=prefs;
   prefs=validatePrefs(reset?{}:{...prefs,...changes});
@@ -22,6 +22,7 @@ function segment(key,label,items,iconsOnly=false){
     b.value=value;
     if(!symbol)b.replaceChildren();
     if(!iconsOnly)b.append(name);
+
     div.append(b);
   }
   return div;
@@ -64,7 +65,7 @@ function settingsPage(){
       <details><summary>Правовая информация ${icon('chevron-right')}</summary>
       <article class="story"><h2>Политика конфиденциальности</h2>
       <p>Запросы, заметки, настройки, учебные ответы и резервная копия прогресса хранятся в браузере. Очистка данных сайта удаляет их. На общем устройстве используйте отдельный профиль. Экспортированные файлы остаются у вас.</p>
-      <p>Сайт загружает файлы с сервера Hanzi. Хостинг может обрабатывать адрес IP и пути запросов, включая номера звуковых файлов и знаков. Для речи используются локальные голоса и готовые записи. Встроенному переводчику браузера может потребоваться загрузка модели. Аналитику и рекламу приложение не подключает.</p>
+      <p>Сайт загружает файлы с сервера Hanzi. Хостинг может обрабатывать адрес IP и пути запросов, включая номера звуковых файлов и знаков. Для речи используются локальные голоса и готовые записи. Тексты переводятся на устройстве. Если в браузере нет готового переводчика, Hanzi загружает модели перевода с этого сайта (около 62 МБ). Аналитику и рекламу приложение не подключает.</p>
       <h2>Условия использования</h2><p>Учебная версия для самостоятельных занятий. Проверяйте важные переводы. Синтез речи может ошибаться в тонах. Условия сторонних материалов приведены по ссылкам ниже.</p>
       <h2>Источники и лицензии</h2><p><a href="sources.txt" target="_blank" rel="noopener">Перечень источников</a> · <a href="learning-report.html#licenses" target="_blank" rel="noopener">Тексты лицензий</a></p>
       <p>Данные черт © 1999 Arphic Technology Co., Ltd. Без гарантий. Распространение по <a href="ARPHICPL.TXT">Arphic Public License</a>.</p>
@@ -77,7 +78,7 @@ function settingsPage(){
   $$('select[data-setting],input[data-setting]').forEach(el=>el.onchange=()=>updatePrefs({[el.dataset.setting]:el.type==='checkbox'?el.checked:el.value}));
   $('#help').onclick=shortcutHelp;
   $('#reset').onclick=()=>updatePrefs({},true);
-  $('details').append($('#about').content.cloneNode(true));
+  const about=node('a','line-action','О проекте');about.href='#about';about.onclick=e=>{e.preventDefault();navigate('about')};$('.preferences details').append(about);
   syncSettings();
 }
 
@@ -124,12 +125,13 @@ function stopAudio(){
   playback=null;
   if(!old)return;
   old.media?.pause();
+  if(old.url)URL.revokeObjectURL(old.url);
+  if(old.source){old.source.onended=null;try{old.source.stop()}catch{}}
   if(old.voice)window.speechSynthesis?.cancel();
   old.restore();
 }
-function localMandarin(synth){
-  const list=synth?.getVoices().filter(v=>v.localService&&/^zh[-_]CN($|[-_])/i.test(v.lang))||[];
-  return list.find(v=>/premium|enhanced|natural|neural|高品质/i.test(v.name))||list[0]
+function wordAudio(w){
+  return audioButton(w.hanzi,'Прослушать '+w.hanzi,false,{suffix:w.alternate?'-'+w.pinyinNumbered:''});
 }
 function audioButton(text,label='Прослушать произношение',withText=false,opts={}){
 
@@ -142,36 +144,7 @@ function audioButton(text,label='Прослушать произношение',
     b.setAttribute('aria-pressed',active);
   }
   paint(false);
-  function toggle(){
-    const rate=opts.slow?Math.max(.4,prefs.rate*.65):prefs.rate;
-    const same=playback?.button===b;
-    stopAudio();
-    if(same)return;
-    const current=playback={button:b,restore:()=>paint(false)};
-    paint(true);
-    const finish=()=>{if(playback===current)stopAudio();};
-    function fallback(){
-      if(playback!==current||current.media)return;
-      const file=[...text].map(c=>c.codePointAt(0)).join('-')+(opts.suffix||'');
-      if(opts.private||!recordings.has(file)){finish();notify('Локальный звук недоступен');opts.onFail?.();return}
-      const a=current.media=new Audio('audio/'+file+'.mp3?v=melov1');
-      a.playbackRate=rate; a.preservesPitch=true;
-      a.onended=finish;
-      a.play().catch(e=>{
-        if(playback!==current)return;
-        finish();if(e.name!=='NotAllowedError')opts.onFail?.();notify('Китайская озвучка недоступна на этом устройстве.');
-      });
-    }
-    try{
-      if((!opts.private&&hasRecording(text,opts.suffix||""))||opts.local||otherReadings[text]||text==='两')return fallback();
-      const synth=window.speechSynthesis;
-      const voice=localMandarin(synth);
-      if(!voice||!window.SpeechSynthesisUtterance)return fallback();
-      const u=current.voice=new SpeechSynthesisUtterance(text);
-      Object.assign(u,{voice,lang:'zh-CN',rate,onend:finish,onerror:fallback});
-      synth.speak(u);
-    }catch{fallback();}
-  }
+  function toggle(){mandarin.start(b,[{raw:text}],paint,opts)}
   return b;
 }
 

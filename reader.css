@@ -93,3 +93,8 @@ body:has(.reader) #notice{z-index:10}
 }
 @media(max-height:700px){#sidebar{overflow-y:auto}}
 @keyframes rd-up{from{transform:translateY(24px);opacity:0}}
+.rd-ru{color:var(--text);white-space:normal}
+.rd-translated{padding:16px 0;border-bottom:1px solid var(--line)}
+.rd-translated .rd-gloss{margin:6px 0 12px}
+.rd-translated .rd-act{margin:0 6px 6px 0}
+.rd-whole{white-space:pre-line;line-height:1.65;overflow-wrap:anywhere;margin:0 0 12px}.rd-body>.rd-act{margin:2px 6px 6px 0}

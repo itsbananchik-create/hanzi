@@ -12,6 +12,7 @@ const routes=(()=>{
   }
   function hash(v){
     if(v.word)return cardHash(v.word);
+    if(v.page==='about')return '#about';
     if(v.page==='settings')return '#settings';
     if(v.page==='history')return '#settings/history';
     if(v.page==='favorites')return '#notes'+(v.noteId?'/'+v.noteId:'');
@@ -29,13 +30,14 @@ const routes=(()=>{
   }
   function update(replace=true,scroll=window.scrollY){
     const url=location.href.split('#')[0]+hash(state);
-    const data={hanzi:1,view:pack({...state,scroll}),parents:stack.map(pack),query:query.value};
+    const data={hanzi:1,view:pack({...state,scroll}),parents:stack.map(pack),query:isHiddenQuery(query.value)?'':query.value};
     history[replace?'replaceState':'pushState'](data,'',url);
   }
   function restore(){
     $('dialog[open]')?.close();setMenu(false);
     const data=history.state;
     if(data?.hanzi===1&&hash(unpack(data.view))===location.hash){
+      if(isHiddenQuery(data.query)){stack=[];query.value='';cancelSearch();render({page:'home'});return;}
       query.value=data.query||'';cancelSearch();
       stack=data.parents.map(unpack);
       render(unpack(data.view));return;
@@ -50,6 +52,7 @@ const routes=(()=>{
       const [,tab='all',id]=location.hash.split('/');
       stack=[];query.value='';cancelSearch();render({page:'grammar',grammar:{tab,id}});return;
     }
+    if(location.hash==='#about'){stack=[];query.value='';cancelSearch();render({page:'about'});return;}
     if(location.hash==='#reader'){stack=[];query.value='';cancelSearch();render({page:'reader'});return;}
     if(location.hash.startsWith('#dictionary')){
       const [,tab='all',a,b]=location.hash.split('/');

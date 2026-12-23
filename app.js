@@ -10,7 +10,7 @@ const home = $('#home');
 const pages = {
   home:['Главная','house'], dictionary:['Словарь','book-open'],
   reader:['Разбор текста','reader'], favorites:['Заметки','note'], history:['История поиска','history'],
-  study:['Обучение','graduation-cap'], grammar:['Грамматика','languages'], settings:['Настройки','settings']
+  study:['Обучение','graduation-cap'], grammar:['Грамматика','languages'], about:['О проекте','info'], settings:['Настройки','settings']
 };
 const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
 function read(key, fallback) {
@@ -20,16 +20,20 @@ function read(key, fallback) {
 function save(key, value) {
   try { localStorage.setItem('hanzi-'+key, JSON.stringify(value)); } catch {}
 }
+function isHiddenQuery(value){
+  return typeof value==='string'&&cleanQuery(value).toLowerCase()==='тузик';
+}
 const historyData=read('history',[]);
 const historyKeys=new Set();
 const validHistory=Array.isArray(historyData)?historyData:[];
 let recent=validHistory.filter(item=>{
-  if(typeof item?.query!=='string' || !Number.isFinite(item.at) || !cleanQuery(item.query)) return false;
+  if(isHiddenQuery(item?.query)||typeof item?.query!=='string' || !Number.isFinite(item.at) || !cleanQuery(item.query)) return false;
   const key=dictionarySearch.historyKey(item.query);
   if(historyKeys.has(key)) return false;
   historyKeys.add(key);
   return true;
 });
+if(validHistory.some(item=>isHiddenQuery(item?.query)))save('history',recent);
 const viewedData=read('viewed',[]);
 let viewed=Array.isArray(viewedData)?[...new Set(viewedData)].filter(id=>entriesById.has(id)):[];
 let state = {page:'home'};
@@ -120,7 +124,7 @@ function render(next,newRoute=false) {
   const {page,word,result}=state;
   const search=page==='home';
   home.hidden=!search&&!word;
-  const landed=search&&!word&&!result;
+  const landed=search&&!word&&!result&&!next.portrait;
   home.classList.toggle('landing',landed);
   content.hidden=landed;
   $$('.nav').forEach(b=>b.setAttribute('aria-current',b.dataset.page===(page==='history'?'settings':page)?'page':'false'));
@@ -137,6 +141,7 @@ function render(next,newRoute=false) {
     content.append(back);
   }
   if(word) {remember(word);renderEntry(word);}
+  else if(next.portrait) renderPortrait();
   else if(result) renderResults(result);
   else if(!search) renderPage(page);
   personal.syncMarks();
@@ -158,7 +163,7 @@ function cancelSearch() {
 query.oninput=()=>{
   cancelSearch();
   $('#message').textContent='';
-  if (state.word||state.result) {
+  if (state.word||state.result||state.portrait) {
     stack=[];
     clearView();
     syncAddress();
@@ -175,6 +180,11 @@ function showSearch(value) {
   content.getAnimations().forEach(animation=>animation.cancel());
   query.value=text;
   syncQuery();
+  if(isHiddenQuery(text)){
+    stack=[];
+    render({page:'home',portrait:true});
+    return;
+  }
   const result=dictionarySearch.find(text);
   const next=result.kind==='exact' && result.words.length===1
     ? {page:'home',word:result.words[0]} : {page:'home',result};
@@ -204,6 +214,21 @@ searchButton.onclick=event=>{
 };
 syncQuery();
 
+function renderPortrait(){
+  const page=document.createElement('article');
+  page.className='imperial-portrait';
+  const image=document.createElement('img');
+  image.src='portrait-74f9.png';
+  image.alt='Пёс в золотой короне и красной мантии рядом с совой и глобусом';
+  const copy=document.createElement('div');
+  const title=document.createElement('h1');
+  title.textContent='Великий Тузик Бобик';
+  const line=document.createElement('p');
+  line.textContent='Дима тузик боткин алехин тузище бом бом дима димка димон у в руке хуняма хуха харитоныч леопольд хунямыч бобик сдох натянуть сову на глобус гусик блин горелый';
+  copy.append(title,line);
+  page.append(copy,image);
+  content.append(page);
+}
 function renderResults({kind,words}) {
   if(kind==='missing') {
     heading('Ничего не найдено');
@@ -320,7 +345,11 @@ function list(words,title) {
   }
   const rows=document.createElement('div');
   rows.className='rows';
-  for(const word of words) rows.append(wordRow(word));
+  for(const word of words){
+    const row=wordRow(word);
+    const actions=document.createElement('div');actions.className='search-audio';
+    actions.append(wordAudio(word),$('.nb-mark',row));row.append(actions);rows.append(row);
+  }
   content.append(rows);
 }
 function renderPage(page) {
@@ -333,6 +362,7 @@ function renderPage(page) {
   const h=heading(title);
   if(page==='history') return renderHistory(h);
 
+  if(page==='about')return content.append($('#about').content.cloneNode(true));
   if(page==='settings')settingsPage();
 }
 function toneChart(tone) {

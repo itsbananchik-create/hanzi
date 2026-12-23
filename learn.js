@@ -110,44 +110,44 @@ const learning=(()=>{
    }}));d.showModal()
  }
  function page(){
-   const root=el('root'),d=T.db,tab=state.tab||'lessons',r=d.run;
+   const root=el('root'),d=T.db,tab=state.tab==='review'?'train':state.tab||'lessons',r=d.run;
    content.append(root);
    if(T.warning)root.append(note(T.warning));
    if(tab==='run'&&r){session(root,r);return}
    const tabs=el('tabs');root.append(block(node('h1','','Обучение'),btn('Статистика',()=>go('stats'),'link')),tabs);
-   for(const [id,name] of Object.entries({lessons:'Уроки',review:'Повторение',train:'Мои тренировки'})){
+   for(const [id,name] of Object.entries({lessons:'Уроки',train:'Мои тренировки'})){
      const b=btn(name,()=>go(id));b.setAttribute('aria-pressed',id===tab);tabs.append(b)
    }
-   if(!['review','train','errors','stats'].includes(tab))return course.home(root,{el,btn,block,note,begin,go});
+   if(!['train','errors','stats'].includes(tab))return course.home(root,{el,btn,block,note,begin,go});
    if(r&&!r.done)root.append(block(btn('Продолжить · '+(r.i+1)+' из '+r.tasks.length,()=>go('run'),'link'),btn('Завершить досрочно',()=>{if(confirm('Завершить занятие и посмотреть результаты?')){r.done=true;T.save();go('run')}})));
-   if(tab==='train'){
-     const src=sources(),notes=Object.keys(src).filter(k=>k.startsWith('g'));
-     root.append(title('Из заметок'));
-     if(!notes.length)root.append(note('Добавьте слово из словарной карточки в заметку.'));
-     for(const k of notes){
-       const {name,ids}=src[k];
-       root.append(block(btn(name.slice(10),()=>ids.length?begin(ids.map((id,i)=>T.make(id,i,i%3===2?'tone':'choice',{dir:i%3===2?'all':i%2?'zh':'ru'}))):notify('Добавьте слово из словарной карточки в эту заметку.'))))
-     }
-     const det=node('details');det.open=d.opt.source==='selected';det.append(node('summary','','Настроить тренировку'));root.append(det);setup(det);
-     const params=node('details');
-     params.append(node('summary','','Параметры повторения'),block(select('Новых за занятие',{0:'Без новых',5:5,10:10,20:20,30:30,9999:'Все'},d.opt.limit,v=>{d.opt.limit=v;T.save()}),select('Направление',T.directions,d.opt.dir,v=>{d.opt.dir=v;T.save()})));root.append(params);return
-   }
    if(tab==='errors')return errors(root);
    if(tab==='stats')return stats(root);
    const q=T.queue(),n=T.mistakes(),count=unique(n.map(e=>e.k)).length;
    const hero=el('hero'),start=btn('Начать повторение',()=>begin(T.queue().list.map((k,i)=>{const task=T.make(k,i,'card');return task.skill==='ear'&&!course.canHear(k)?T.make(k,i,'card',{dir:'ru'}):task}),true),'main');
    start.disabled=!q.list.length;
    if(q.ids.length)hero.append(note('К повторению сейчас'),el('number',String(q.list.length)),block(start,btn('Ошибки · '+count,()=>go('errors'))));
-   else hero.append(el('welcome','Какие слова повторим?','h2'),note('Выберите слова и добавьте их в расписание. Hanzi рассчитает дату следующего повторения после каждой оценки.'),block(btn('Выбрать слова',()=>go('train'),'main'),btn('Ошибки · '+count,()=>go('errors'))));
-   root.append(hero);
+   else if(count)hero.append(block(btn('Работа над ошибками',()=>go('errors'))));
+   if(hero.childElementCount)root.append(hero);
    const nearest=Math.min(...q.ids.map(T.due).filter(t=>t>Date.now()));
    if(Number.isFinite(nearest)){
      const timer=setTimeout(()=>{if(root.isConnected)again()},Math.min(2147483647,Math.max(100,nearest-Date.now()+50)));
      controllers.add({cancel:()=>clearTimeout(timer)})
    }
    if(q.ids.length&&!q.list.length)root.append(note(q.fresh.length?'Увеличьте лимит новых слов.':'Всё повторено. Следующее занятие — '+time(Math.min(...q.ids.map(T.due)))));
-   if(q.fresh.length&&!+d.opt.limit)root.append(block(select('Новых за занятие',{0:'Без новых',5:5,10:10,20:20,30:30,9999:'Все'},d.opt.limit,v=>{d.opt.limit=v;T.save();again()}),select('Направление',T.directions,d.opt.dir,v=>{d.opt.dir=v;T.save()})));
    if(q.ids.length){const det=node('details');det.append(node('summary','','Расписание · '+q.ids.length));for(const k of q.ids.sort((a,b)=>T.due(a)-T.due(b)))det.append(btn(keys.get(k).hanzi+' · '+(T.due(k)?time(T.due(k)):'Новое'),()=>historyWord(keys.get(k))));root.append(det)}
+   if(tab==='train'){
+     const src=sources(),notes=Object.keys(src).filter(k=>k.startsWith('g'));
+     if(notes.length)root.append(title('Из заметок'));
+
+     for(const k of notes){
+       const {name,ids}=src[k];
+       root.append(block(btn(name.slice(10),()=>ids.length?begin(ids.map((id,i)=>T.make(id,i,i%3===2?'tone':'choice',{dir:i%3===2?'all':i%2?'zh':'ru'}))):notify('Добавьте слово из словарной карточки в эту заметку.'))))
+     }
+     const det=node('details');det.open=state.customOpen??(d.opt.source==='selected'||(!notes.length&&!q.ids.length));det.ontoggle=()=>{if(det.isConnected)state.customOpen=det.open};det.append(node('summary','','Настроить тренировку'));root.append(det);setup(det);
+     const params=node('details');params.open=!!state.reviewOpen;params.ontoggle=()=>{if(params.isConnected)state.reviewOpen=params.open};
+     params.append(node('summary','','Параметры повторения'),block(select('Новых за занятие',{0:'Без новых',5:5,10:10,20:20,30:30,9999:'Все'},d.opt.limit,v=>{d.opt.limit=v;T.save();again()}),select('Направление',T.directions,d.opt.dir,v=>{d.opt.dir=v;T.save()})));root.append(params);return
+   }
+
  }
  function sourceSelect(src,refresh){
    const o=T.db.opt;if(!Object.hasOwn(src,o.source))o.source=src.mine.ids.length?'mine':'all';
@@ -224,17 +224,27 @@ const learning=(()=>{
  function summary(root,r){
    const a=r.tasks.filter(q=>q.g),bad=a.filter(q=>q.g===1),words=unique(a.map(q=>q.k)),times=words.filter(k=>T.db.cards[k]?.on&&T.due(k)).sort((a,b)=>T.due(a)-T.due(b));
    root.append(title(syllabus[r.lesson-1]?.title||'Занятие завершено'),note('Заданий · '+a.length+'   /   Верно · '+(a.length-bad.length)+'   /   Ошибок · '+bad.length+'   /   Слов · '+words.length));
+   const supported=a.filter(q=>q.g>1&&q.hints.length);
+   if(supported.length)root.append(note('Самостоятельно верно — '+(a.length-bad.length-supported.length)+'. С помощью — '+supported.length+'.'));
    const ids=syllabus[r.lesson-1]?.ids||words;
-   root.append(title(r.lesson?'Слова урока':'Лексика занятия'),block(...ids.map(k=>btn(keys.get(k).hanzi,()=>historyWord(keys.get(k))))));
+   root.append(title(r.lesson?'Слова урока':'Лексика занятия'),block(...ids.map(k=>btn(coach.gloss(keys.get(k)),()=>historyWord(keys.get(k))))));
    if(ids.length&&!r.srs)root.append(enrollment(ids,again));
    if(times.length)root.append(note('Следующее повторение · '+time(T.due(times[0]))));
    if(bad.length){
-     root.append(title('Ошибки за занятие'),block(...unique(bad.map(q=>q.k)).map(k=>btn(keys.get(k).hanzi,()=>historyWord(keys.get(k))))),btn('Повторить ошибки',()=>begin([...new Map(bad.map(q=>[q.k+q.skill+(q.rule||''),q])).values()].map(q=>course.repeat(q)))))
+     root.append(title('Ошибки за занятие'),block(...unique(bad.map(q=>q.k)).map(k=>btn(coach.gloss(keys.get(k)),()=>historyWord(keys.get(k))))),btn('Повторить ошибки',()=>begin([...new Map(bad.map(q=>[q.k+q.skill+(q.rule||''),q])).values()].map(q=>course.repeat(q)))))
    }
    root.append(block(course.current()?btn('Продолжить обучение',()=>course.open(course.current(),begin),'main'):btn('К повторению',()=>go('review'),'main'),btn('Завершить занятие',home)))
  }
  function session(root,r){
    root.shortcuts=null;if(r.done)return summary(root,r);
+   if(r.lesson&&r.tasks.some(t=>!t.g&&t.scaffold===undefined)){
+     const lesson=syllabus[r.lesson-1];
+     for(const t of r.tasks)if(!t.g&&t.scaffold===undefined){
+       if(!t.answer&&!t.open)course.prepare(t,lesson);
+       else t.scaffold=lesson.id<=6&&!t.retry&&!T.db.completed?.[lesson.id]
+     }
+     T.save()
+   }
    const q=r.tasks[r.i],w=keys.get(q.k),{mode:m,dir:v}=q,card=m==='card',ear=q.skill==='ear',py=m==='py'||m==='ear'&&v==='py',tone=m==='tone'||m==='ear'&&v==='tone',show=q.open||q.g,reverse=v==='zh';
    const redraw=()=>{T.save();stopAudio();root.replaceChildren();if(T.warning)root.append(note(T.warning));session(root,r)};
    if(r.lesson&&!r.introduced){
@@ -279,9 +289,9 @@ const learning=(()=>{
        extra.append(btn('Пропустить без оценки',()=>{q.skip=true;next()}))
      }else if(reverse||m==='ink'){
        box.append(el('meaning',w.translation),note(w.partOfSpeech||''));
-       if(w.exampleHanzi?.includes(w.hanzi)&&m!=='ink')box.append(note(w.exampleHanzi.replaceAll(w.hanzi,'＿')));
+       if(!r.lesson&&w.exampleHanzi?.includes(w.hanzi)&&m!=='ink')box.append(note(theory.annotate(w.exampleHanzi.replaceAll(w.hanzi,'＿'))));
        if(m==='ink')box.append(note(formatWord(w)),block(play))
-     }else{box.append(cn(w.hanzi));if(card&&v==='ru')box.append(play)}
+     }else{box.append(cn(w.hanzi));if(card&&v==='ru')box.append(play);else if(q.scaffold&&v==='ru')box.append(el('reading',w.pinyin),play)}
      if(card||m==='ear'&&v==='say'){
        actions.primary=btn('Показать ответ',reveal,'main');controls.append(actions.primary)
      }else if(m==='ink'){
@@ -293,30 +303,31 @@ const learning=(()=>{
          const options=el('options');
          actions.nums=q.options.map((k,i)=>{
            const z=keys.get(k),b=btn((i+1)+'   '+(reverse||v==='spell'?z.hanzi:z.translation),()=>{q.answer=k;sync();for(const a of options.children)a.setAttribute('aria-pressed',a===b)});
+           if(q.scaffold&&reverse)b.append(node('span','coach-py',z.pinyin));
            b.setAttribute('aria-pressed',k===q.answer);options.append(b);return b
          });box.append(options)
        }else if(tone){
          const row=block(),out=el('sequence');
          function draw(){out.textContent=(v==='one'?[w.syllables[q.idx]]:w.syllables).map((s,i)=>(ear?'':plainPinyin(s)+' ')+(q.answer[i]||'＿')).join('   /   ');sync()}
          actions.nums=['1','2','3','4','5'].map(t=>{
-           const b=btn('',()=>{if(q.answer.length===(v==='one'?1:w.tones.length))q.answer='';q.answer+=t;draw()});b.innerHTML=toneChart(t);row.append(b);return b
+           const b=btn('',()=>{if(q.answer.length===(v==='one'?1:w.tones.length))q.answer='';q.answer+=t;draw()});b.innerHTML=toneChart(t);if(q.scaffold)b.append(node('span','coach-py',coach.glyph[t]));row.append(b);return b
          });
+         if(!ear)box.append(block(play,sound(true)));
+         if(q.scaffold)box.append(el('reading',w.syllables.join(' ')),note('Сопоставьте знак над гласной с движением линии. Для каждого слога выберите один тон.'));
          box.append(out,row,btn('Отменить тон',()=>{q.answer=q.answer.slice(0,-1);draw()}));draw()
        }else{
          const input=node('input','tr-answer');input.autocomplete='off';input.spellcheck=false;input.placeholder=py?'Пиньинь':reverse?'Иероглифы':'Перевод';input.setAttribute('aria-label',input.placeholder);input.value=q.answer;input.maxLength=160;
          input.oninput=()=>{q.answer=input.value;sync()};input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();submit.click()}};box.append(input);
          if(py){
-           const det=node('details','tr-pad');det.append(node('summary','','Буквы с тонами'));
+           box.append(note(v==='plain'?'Введите латинские буквы без тонов.':'Можно ввести знаки или цифры после слогов. Например, māma = ma1ma5.'));const det=node('details','tr-pad');det.append(node('summary','','Буквы с тонами'));
            for(const row of ['āáǎàēéěè','īíǐìōóǒò','ūúǔùǖǘǚǜü'])det.append(block(...[...row].map(ch=>btn(ch,()=>{input.setRangeText(ch,input.selectionStart,input.selectionEnd,'end');input.oninput();input.focus()}))));
            box.append(det)
          }
        }sync()
      }
      if(m!=='ink'){
-       const tips=['Слогов · '+w.syllables.length,!reverse&&w.translation.length>2&&'Перевод · '+w.translation.slice(0,2)+'…',(!py||w.syllables.length>1)&&'Первый слог · '+plainPinyin(w.syllables[0]),w.tones.length>1&&v!=='one'&&'Первый тон · '+w.tones[0],w.exampleHanzi?.includes(w.hanzi)&&w.exampleHanzi.replaceAll(w.hanzi,'＿')].filter(Boolean);
+       coach.mount({box,extra,q,btn,redraw});
        if(!card&&v!=='say')extra.append(btn('Показать ответ',()=>{q.hints.push('Ответ');finish(false,'Ответ открыт для повторения.')}));
-       const hint=btn('Подсказка',()=>{q.hints.push(tips[q.hints.length]);redraw()});hint.disabled=q.hints.length>=tips.length;extra.append(hint);
-       q.hints.forEach(t=>box.append(note(theory.annotate(t))))
      }
    }else{
      const verdict=q.g?(card?grades[q.g]:(q.g===1?'Стоит повторить':'Верно')):(card?'Оцените, как вспомнили слово':'Самопроверка');
@@ -338,7 +349,7 @@ const learning=(()=>{
      }
      if(tone)box.append(note('1 — ровный · 2 — восходящий · 3 — вниз и вверх в изоляции · 4 — нисходящий · 5 — нейтральный'));
      if(!q.g&&q.info)box.append(note(theory.annotate(q.info)));
-     if(q.hints.length)box.append(note('Использовано подсказок · '+q.hints.length));
+     if(q.hints.length&&q.g>1)box.append(note('Решено с помощью'));
      if(w.exampleHanzi)box.append(el('sample',w.exampleHanzi),el('reading',w.examplePinyin||''),note(w.exampleRu||''));
      if(!q.g){
        actions.nums=(card?[1,2,3,4]:[1,3]).map(g=>{
